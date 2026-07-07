@@ -1,0 +1,3147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#11100f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Orbit">
+  <meta name="description" content="A private bilateral grounding tool.">
+  <link rel="manifest" id="manifestLink">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2311100f'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23f0b96e' stroke-width='6'/%3E%3Ccircle cx='45' cy='20' r='6' fill='%23a9b58f'/%3E%3C/svg%3E">
+  <title>Orbit</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #11100f;
+      --bg-2: #171513;
+      --panel: rgba(255, 255, 255, 0.055);
+      --panel-strong: rgba(255, 255, 255, 0.082);
+      --line: rgba(239, 232, 220, 0.15);
+      --line-strong: rgba(239, 232, 220, 0.26);
+      --text: #f1ece2;
+      --muted: #aea89c;
+      --faint: rgba(241, 236, 226, 0.56);
+      --amber: #f0b96e;
+      --amber-soft: rgba(240, 185, 110, 0.16);
+      --blue: #9ebbd0;
+      --blue-soft: rgba(158, 187, 208, 0.16);
+      --sage: #a9b58f;
+      --sage-soft: rgba(169, 181, 143, 0.16);
+      --danger: #d28979;
+      --shadow: 0 20px 70px rgba(0, 0, 0, 0.32);
+      --radius: 16px;
+      --radius-small: 10px;
+      --ease: cubic-bezier(0.4, 0, 0.2, 1);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+    }
+
+    body {
+      margin: 0;
+      color: var(--text);
+      background:
+        radial-gradient(72% 48% at 50% 16%, rgba(240, 185, 110, 0.11), transparent 70%),
+        radial-gradient(64% 44% at 12% 42%, rgba(158, 187, 208, 0.08), transparent 70%),
+        linear-gradient(180deg, #171512 0%, #0d0d0c 100%);
+      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.26;
+      background-image:
+        radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.06) 0 1px, transparent 1px),
+        radial-gradient(circle at 70% 15%, rgba(255, 255, 255, 0.045) 0 1px, transparent 1px),
+        radial-gradient(circle at 42% 84%, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px);
+      background-size: 42px 42px, 56px 56px, 37px 37px;
+      mix-blend-mode: screen;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      color: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.54;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    button:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 3px;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      max-width: 560px;
+      margin: 0 auto;
+      padding: calc(18px + var(--safe-top)) 16px calc(18px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 44px;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .brand-small {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .brand-mark {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      border: 2px solid var(--amber);
+      box-shadow: 0 0 18px rgba(240, 185, 110, 0.25);
+      position: relative;
+    }
+
+    .brand-mark::after {
+      content: "";
+      position: absolute;
+      right: -3px;
+      top: 1px;
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--sage);
+    }
+
+    .icon-btn,
+    .text-btn {
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.035);
+      color: var(--muted);
+      border-radius: 999px;
+      min-height: 42px;
+      padding: 0 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: border-color 180ms ease, background 180ms ease, color 180ms ease, transform 140ms ease;
+    }
+
+    .icon-btn {
+      width: 42px;
+      padding: 0;
+    }
+
+    .icon {
+      width: 18px;
+      height: 18px;
+      display: block;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .text-btn {
+      font-size: 0.86rem;
+    }
+
+    .icon-btn:active,
+    .text-btn:active,
+    .primary:active,
+    .secondary:active,
+    .danger:active,
+    .pill:active,
+    .card-select:active {
+      transform: scale(0.985);
+    }
+
+    .view {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      animation: viewIn 180ms var(--ease);
+    }
+
+    .view.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    @keyframes viewIn {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .home {
+      justify-content: center;
+      gap: 24px;
+      padding: 18px 2px 12px;
+    }
+
+    .hero {
+      display: grid;
+      gap: 16px;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    h1 {
+      font-size: clamp(3.9rem, 17vw, 6.6rem);
+      line-height: 0.9;
+      letter-spacing: 0;
+      color: var(--text);
+      font-weight: 640;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 1.15rem;
+      line-height: 1.45;
+    }
+
+    .boundary {
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.48;
+      border-left: 2px solid var(--sage);
+      padding: 2px 0 2px 12px;
+    }
+
+    .last-setup {
+      display: grid;
+      gap: 7px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.035);
+    }
+
+    .last-setup strong,
+    .section-title {
+      font-size: 0.78rem;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--amber);
+    }
+
+    .last-setup span {
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.35;
+    }
+
+    .home-actions,
+    .screen-actions {
+      display: grid;
+      gap: 12px;
+    }
+
+    .secondary-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .primary,
+    .secondary,
+    .danger {
+      min-height: 54px;
+      border-radius: 999px;
+      padding: 0 18px;
+      border: 1px solid transparent;
+      font-weight: 650;
+      transition: border-color 180ms ease, background 180ms ease, color 180ms ease, transform 140ms ease;
+    }
+
+    .primary {
+      color: #18120a;
+      background: linear-gradient(180deg, #ffd293, var(--amber));
+      box-shadow: 0 12px 36px rgba(240, 185, 110, 0.22);
+    }
+
+    .secondary {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.055);
+      border-color: var(--line);
+    }
+
+    .danger {
+      color: #fff6f1;
+      background: rgba(210, 137, 121, 0.16);
+      border-color: rgba(210, 137, 121, 0.45);
+    }
+
+    .setup,
+    .settings,
+    .about,
+    .completion,
+    .grounding,
+    .preflight,
+    .orientation,
+    .set-pause,
+    .library,
+    .calibration,
+    .pattern-note {
+      gap: 16px;
+    }
+
+    .screen-head {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .screen-head h2 {
+      font-size: 2rem;
+      line-height: 1.05;
+      font-weight: 640;
+      letter-spacing: 0;
+    }
+
+    .screen-head p,
+    .helper {
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.45;
+    }
+
+    .settings-scroll {
+      display: grid;
+      gap: 14px;
+      padding-bottom: 8px;
+    }
+
+    .section {
+      display: grid;
+      gap: 10px;
+    }
+
+    .segmented,
+    .pill-row {
+      display: grid;
+      gap: 8px;
+    }
+
+    .segmented.two {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .segmented.three {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .segmented.four {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .card-select,
+    .pill {
+      min-height: 48px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-small);
+      background: rgba(255, 255, 255, 0.035);
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 10px;
+      transition: border-color 180ms ease, background 180ms ease, color 180ms ease, box-shadow 180ms ease, transform 140ms ease;
+    }
+
+    .card-select {
+      min-height: 68px;
+      align-content: center;
+      gap: 5px;
+    }
+
+    .card-select .label {
+      color: var(--text);
+      font-weight: 650;
+      font-size: 0.96rem;
+    }
+
+    .card-select .sub {
+      color: var(--muted);
+      font-size: 0.78rem;
+      line-height: 1.25;
+    }
+
+    .card-select.selected,
+    .pill.selected {
+      color: var(--text);
+      border-color: rgba(240, 185, 110, 0.62);
+      background: var(--amber-soft);
+      box-shadow: inset 0 0 0 1px rgba(240, 185, 110, 0.12);
+    }
+
+    .pill-row {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .pill-row.duration {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.034);
+    }
+
+    .field input[type="text"] {
+      width: 100%;
+      min-height: 44px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-small);
+      background: rgba(0, 0, 0, 0.18);
+      color: var(--text);
+      padding: 10px 12px;
+    }
+
+    .field-row,
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      min-height: 34px;
+    }
+
+    .field-row span,
+    .toggle-row span {
+      color: var(--text);
+      font-weight: 620;
+    }
+
+    .range-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 46px;
+      align-items: center;
+      gap: 12px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--amber);
+    }
+
+    .switch {
+      position: relative;
+      display: inline-grid;
+      place-items: center;
+      width: 54px;
+      height: 32px;
+    }
+
+    .switch input {
+      position: absolute;
+      opacity: 0;
+      inset: 0;
+      margin: 0;
+    }
+
+    .track-switch {
+      width: 54px;
+      height: 32px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.06);
+      position: relative;
+      transition: background 180ms ease, border-color 180ms ease;
+    }
+
+    .track-switch::after {
+      content: "";
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      left: 3px;
+      top: 3px;
+      border-radius: 999px;
+      background: var(--muted);
+      transition: transform 180ms var(--ease), background 180ms ease;
+    }
+
+    .switch input:checked + .track-switch {
+      border-color: rgba(169, 181, 143, 0.56);
+      background: var(--sage-soft);
+    }
+
+    .switch input:checked + .track-switch::after {
+      transform: translateX(22px);
+      background: var(--sage);
+    }
+
+    .audio-panel {
+      display: none;
+      gap: 10px;
+    }
+
+    .audio-panel.visible {
+      display: grid;
+    }
+
+    .begin-note {
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.4;
+      font-size: 0.92rem;
+      margin-top: 2px;
+    }
+
+    .recommendation,
+    .checkin-response,
+    .anchor-hint,
+    .set-status,
+    .orientation-card,
+    .calibration-card {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.035);
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .recommendation {
+      border-color: rgba(169, 181, 143, 0.38);
+      background: var(--sage-soft);
+      color: var(--text);
+    }
+
+    .anchor-hint,
+    .set-status {
+      text-align: center;
+      font-size: 0.92rem;
+    }
+
+    .set-status {
+      color: var(--amber);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-size: 0.75rem;
+      padding: 10px 12px;
+    }
+
+    .session {
+      min-height: 0;
+      gap: 10px;
+    }
+
+    .session-top {
+      display: grid;
+      grid-template-columns: 42px minmax(0, 1fr) 42px;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .timer {
+      text-align: center;
+      display: grid;
+      gap: 4px;
+    }
+
+    .timer strong {
+      font-size: clamp(2.3rem, 14vw, 4.7rem);
+      line-height: 0.96;
+      font-weight: 460;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0;
+    }
+
+    .timer span {
+      color: var(--muted);
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 330px;
+      display: grid;
+      place-items: center;
+      margin: 4px 0;
+      border-radius: 24px;
+      overflow: hidden;
+    }
+
+    #orbitCanvas {
+      width: 100%;
+      height: 100%;
+      min-height: 330px;
+      display: block;
+    }
+
+    .session-copy {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 16px;
+      text-align: center;
+      color: var(--faint);
+      font-size: 0.9rem;
+      line-height: 1.35;
+      pointer-events: none;
+    }
+
+    .web-audio-warning {
+      position: absolute;
+      inset: auto 16px 16px;
+      padding: 12px;
+      color: var(--text);
+      background: rgba(210, 137, 121, 0.16);
+      border: 1px solid rgba(210, 137, 121, 0.44);
+      border-radius: var(--radius-small);
+      font-size: 0.88rem;
+      line-height: 1.35;
+    }
+
+    .tap-prompt {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      min-width: 118px;
+      min-height: 58px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      font-weight: 680;
+      letter-spacing: 0.02em;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid var(--line);
+      opacity: 0;
+      transition: opacity 160ms ease, border-color 160ms ease, background 160ms ease;
+      pointer-events: none;
+    }
+
+    .tap-prompt.left {
+      left: 14px;
+    }
+
+    .tap-prompt.right {
+      right: 14px;
+    }
+
+    .tap-prompt.active {
+      opacity: 1;
+      border-color: rgba(169, 181, 143, 0.6);
+      background: var(--sage-soft);
+    }
+
+    .session-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .session-actions .secondary,
+    .session-actions .danger {
+      min-height: 58px;
+    }
+
+    .pause-btn {
+      grid-column: 1 / -1;
+      min-height: 62px;
+    }
+
+    .too-much-btn {
+      grid-column: 1 / -1;
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: none;
+      place-items: end center;
+      padding: 16px;
+      padding-top: calc(16px + var(--safe-top));
+      padding-bottom: calc(16px + var(--safe-bottom));
+      background: rgba(0, 0, 0, 0.56);
+    }
+
+    .overlay.visible {
+      display: grid;
+    }
+
+    .overlay-card {
+      width: min(100%, 540px);
+      display: grid;
+      gap: 18px;
+      padding: 20px;
+      border-radius: 22px;
+      border: 1px solid var(--line);
+      background:
+        radial-gradient(86% 60% at 50% 0%, rgba(169, 181, 143, 0.12), transparent 72%),
+        rgba(24, 23, 20, 0.96);
+      box-shadow: var(--shadow);
+    }
+
+    .grounding-list {
+      display: grid;
+      gap: 12px;
+      color: var(--text);
+      font-size: clamp(1.35rem, 7vw, 2.1rem);
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+
+    .library-list,
+    .pattern-options {
+      display: grid;
+      gap: 10px;
+    }
+
+    .grounding-card {
+      display: grid;
+      gap: 10px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.035);
+    }
+
+    .grounding-card h3 {
+      font-size: 1rem;
+      line-height: 1.2;
+    }
+
+    .grounding-card p,
+    .grounding-card label {
+      color: var(--muted);
+      line-height: 1.45;
+      font-size: 0.92rem;
+    }
+
+    .facts-grid {
+      display: grid;
+      gap: 8px;
+    }
+
+    .completion-options {
+      display: grid;
+      gap: 10px;
+    }
+
+    .completion-message {
+      min-height: 70px;
+      padding: 14px;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.035);
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .calibration-stage {
+      min-height: 96px;
+      display: grid;
+      gap: 8px;
+      align-content: center;
+      text-align: center;
+    }
+
+    .calibration-stage strong {
+      font-size: 1.45rem;
+      color: var(--text);
+    }
+
+    .calibration-stage span {
+      color: var(--muted);
+    }
+
+    .calibration-canvas-wrap {
+      min-height: 180px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: rgba(0, 0, 0, 0.12);
+    }
+
+    #calibrationCanvas {
+      width: 100%;
+      height: 180px;
+      display: block;
+    }
+
+    .about-copy {
+      display: grid;
+      gap: 14px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .license {
+      color: var(--faint);
+      font-size: 0.82rem;
+      line-height: 1.45;
+      border-top: 1px solid var(--line);
+      padding-top: 14px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (min-width: 460px) {
+      .segmented.four {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .pill-row.duration {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-height: 720px) {
+      .home {
+        justify-content: start;
+      }
+
+      .canvas-wrap {
+        min-height: 260px;
+      }
+
+      #orbitCanvas {
+        min-height: 260px;
+      }
+
+      .timer strong {
+        font-size: clamp(2rem, 11vw, 3.4rem);
+      }
+    }
+
+    @media (orientation: landscape) and (max-height: 520px) {
+      .session {
+        min-height: 0;
+      }
+
+      .canvas-wrap {
+        min-height: 210px;
+      }
+
+      #orbitCanvas {
+        min-height: 210px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 1ms !important;
+        scroll-behavior: auto !important;
+        transition-duration: 1ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!--
+    Orbit is released under the MIT License.
+    Copyright (c) 2026 Corbin Hoats.
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE.
+  -->
+  <div class="app" id="app">
+    <header class="topbar">
+      <button class="icon-btn" id="backBtn" type="button" aria-label="Go back">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+      </button>
+      <div class="brand-small"><span class="brand-mark" aria-hidden="true"></span><span>Orbit</span></div>
+      <button class="icon-btn" id="aboutTopBtn" type="button" aria-label="About and safety">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5"></path><path d="M12 8h.01"></path></svg>
+      </button>
+    </header>
+
+    <main class="view home active" id="homeView" data-view="home">
+      <section class="hero" aria-labelledby="homeTitle">
+        <h1 id="homeTitle">Orbit</h1>
+        <p class="subtitle">A private bilateral grounding tool.</p>
+        <p class="boundary">Orbit is a personal grounding tool, not EMDR therapy or a substitute for professional care. Keep sessions neutral and manageable. Stop if you feel more activated, dizzy, detached, or unwell.</p>
+      </section>
+      <section class="last-setup" aria-live="polite">
+        <strong>Last setup</strong>
+        <span id="lastSetup">Settle - Steady pace - Glide - Eyes open visual - Audio off</span>
+      </section>
+      <section class="section" aria-labelledby="quickSessionTitle">
+        <h2 class="section-title" id="quickSessionTitle">Quick session</h2>
+        <div class="quick-grid" id="homeFormatGroup"></div>
+      </section>
+      <section class="home-actions">
+        <button class="primary" id="beginBtn" type="button">Begin</button>
+        <div class="secondary-row">
+          <button class="secondary" id="groundingLibraryBtn" type="button">Grounding library</button>
+          <button class="secondary" id="findPaceBtn" type="button">Find your pace</button>
+        </div>
+        <div class="secondary-row">
+          <button class="secondary" id="settingsBtn" type="button">Settings</button>
+          <button class="secondary" id="aboutBtn" type="button">About</button>
+        </div>
+      </section>
+    </main>
+
+    <main class="view preflight" id="preflightView" data-view="preflight">
+      <section class="screen-head">
+        <h2>Are you in a workable place for a short grounding session?</h2>
+        <p>Choose the closest answer. This only changes the starting setup.</p>
+      </section>
+      <section class="section">
+        <div class="segmented two" id="preflightGroup"></div>
+      </section>
+      <section class="recommendation" id="preflightRecommendation" hidden>
+        <p id="preflightRecommendationText"></p>
+      </section>
+      <section class="screen-actions" id="preflightActions">
+        <button class="primary" id="continueToSetupBtn" type="button">Continue to setup</button>
+        <button class="secondary" id="orientationCheckBtn" type="button" hidden>Start 20-second orientation check</button>
+      </section>
+    </main>
+
+    <main class="view orientation" id="orientationView" data-view="orientation">
+      <section class="screen-head">
+        <h2>20-second orientation check</h2>
+        <p>No audio and no moving orb. Let your attention come back to the room.</p>
+      </section>
+      <section class="orientation-card" aria-live="polite">
+        <div class="calibration-stage">
+          <strong id="orientationTimer">00:20</strong>
+          <span id="orientationPrompt">Look around the room.</span>
+        </div>
+      </section>
+      <section class="screen-actions">
+        <button class="primary" id="orientationContinueBtn" type="button">Continue to setup</button>
+      </section>
+    </main>
+
+    <main class="view setup" id="setupView" data-view="setup">
+      <section class="screen-head">
+        <h2>Set up your session</h2>
+        <p>Choose the simplest rhythm that feels easy to follow.</p>
+      </section>
+
+      <section class="section" aria-labelledby="formatTitle">
+        <h3 class="section-title" id="formatTitle">Session format</h3>
+        <div class="segmented two" id="sessionFormatGroup"></div>
+      </section>
+
+      <section class="section" aria-labelledby="pathwayTitle">
+        <h3 class="section-title" id="pathwayTitle">How would you like to follow the rhythm?</h3>
+        <div class="segmented two" id="sensoryPathwayGroup"></div>
+      </section>
+
+      <section class="section" aria-labelledby="cueShapeTitle">
+        <h3 class="section-title" id="cueShapeTitle">Cue shape</h3>
+        <div class="segmented four" id="cueShapeGroup"></div>
+      </section>
+
+      <section class="section" aria-labelledby="cueTypeTitle">
+        <h3 class="section-title" id="cueTypeTitle">Cue type</h3>
+        <div class="segmented four" id="cueTypeGroup"></div>
+      </section>
+
+      <section class="section" id="combinedSection" aria-labelledby="secondaryCueTitle">
+        <h3 class="section-title" id="secondaryCueTitle">Secondary cue</h3>
+        <div class="segmented two" id="secondaryCueGroup"></div>
+      </section>
+
+      <section class="section" aria-labelledby="anchorTitle">
+        <h3 class="section-title" id="anchorTitle">Keep one part of attention here</h3>
+        <div class="segmented two" id="anchorGroup"></div>
+      </section>
+
+      <section class="section" aria-labelledby="paceTitle">
+        <h3 class="section-title" id="paceTitle">Pace</h3>
+        <div class="pill-row" id="paceGroup"></div>
+        <p class="helper">The best pace is the one that feels easy enough to stay with.</p>
+        <button class="secondary" id="setupFindPaceBtn" type="button">Find Your Pace</button>
+      </section>
+
+      <section class="section" aria-labelledby="widthTitle">
+        <h3 class="section-title" id="widthTitle">Visual width</h3>
+        <div class="pill-row" id="widthGroup"></div>
+      </section>
+
+      <section class="section" id="freeformDurationSection" aria-labelledby="durationTitle">
+        <h3 class="section-title" id="durationTitle">Freeform limit</h3>
+        <div class="pill-row duration" id="durationGroup"></div>
+      </section>
+
+      <section class="field audio-panel" id="audioPanel" aria-labelledby="audioTitle">
+        <div class="field-row">
+          <span id="audioTitle">Audio controls</span>
+          <label class="switch">
+            <input type="checkbox" id="audioEnabledInput">
+            <span class="track-switch" aria-hidden="true"></span>
+            <span class="sr-only">Audio on/off</span>
+          </label>
+        </div>
+        <div class="range-row">
+          <label class="helper" for="volumeInput">Volume</label>
+          <span class="helper" id="volumeValue">20%</span>
+          <input id="volumeInput" type="range" min="0" max="0.6" step="0.01" value="0.2">
+        </div>
+        <div class="section">
+          <h3 class="section-title">Tone character</h3>
+          <div class="pill-row" id="toneGroup"></div>
+        </div>
+        <div class="toggle-row">
+          <span>Edge cue</span>
+          <label class="switch">
+            <input type="checkbox" id="edgeCueInput">
+            <span class="track-switch" aria-hidden="true"></span>
+            <span class="sr-only">Edge cue on/off</span>
+          </label>
+        </div>
+        <p class="helper">Alternating audio cues are most noticeable with headphones.</p>
+      </section>
+
+      <section class="screen-actions">
+        <p class="begin-note">Keep this session neutral and manageable. You can stop at any point.</p>
+        <button class="primary" id="beginSessionBtn" type="button">Begin session</button>
+      </section>
+    </main>
+
+    <main class="view grounding" id="preGroundingView" data-view="preGrounding">
+      <section class="screen-head">
+        <h2>Before you start</h2>
+        <p id="preGroundingAnchor">Keep one part of attention here.</p>
+      </section>
+      <section class="grounding-list" aria-label="Grounding prompts">
+        <p>Look around the room.</p>
+        <p>Find three ordinary objects.</p>
+        <p>Feel contact with the floor or chair.</p>
+      </section>
+      <section class="screen-actions">
+        <button class="primary" id="startSessionBtn" type="button">Start session</button>
+        <button class="secondary" id="skipGroundingBtn" type="button">Skip</button>
+      </section>
+    </main>
+
+    <main class="view session" id="sessionView" data-view="session">
+      <section class="session-top">
+        <button class="danger" id="tooMuchTopBtn" type="button">Too much</button>
+        <div class="timer" aria-live="polite">
+          <strong id="timerReadout">00:00</strong>
+          <span id="timerLabel">Set 1 of 4</span>
+        </div>
+        <button class="icon-btn" id="groundNowBtn" type="button" aria-label="Ground now">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18"></path><path d="M3 12h18"></path><circle cx="12" cy="12" r="7"></circle></svg>
+        </button>
+      </section>
+
+      <section class="set-status" id="sessionStatusLine">Settle - Set 1</section>
+      <section class="anchor-hint" id="anchorHint">Keep one part of attention here.</section>
+
+      <section class="canvas-wrap" aria-label="Bilateral cue visual">
+        <canvas id="orbitCanvas"></canvas>
+        <div class="tap-prompt left" id="tapLeft">Tap left</div>
+        <div class="tap-prompt right" id="tapRight">Tap right</div>
+        <div class="session-copy" id="sessionCopy"></div>
+        <div class="web-audio-warning" id="audioWarning" hidden>Web Audio is unavailable in this browser. The visual and touch prompts still work.</div>
+      </section>
+
+      <section class="session-actions">
+        <button class="secondary pause-btn" id="pauseBtn" type="button">Pause</button>
+        <button class="danger too-much-btn" id="tooMuchBtn" type="button">Too much</button>
+        <button class="secondary" id="groundNowWideBtn" type="button">Ground now</button>
+        <button class="danger" id="endSessionBtn" type="button">End session</button>
+      </section>
+    </main>
+
+    <main class="view set-pause" id="setPauseView" data-view="setPause">
+      <section class="screen-head">
+        <h2>Take a moment.</h2>
+        <p>What are you noticing?</p>
+      </section>
+      <section class="section">
+        <h3 class="section-title">What is most noticeable right now?</h3>
+        <div class="segmented two" id="noticeGroup"></div>
+      </section>
+      <section class="section">
+        <div class="segmented two" id="setPauseOptions"></div>
+      </section>
+      <section class="checkin-response" id="setPauseResponse" aria-live="polite"></section>
+      <section class="screen-actions" id="setPauseActions"></section>
+    </main>
+
+    <main class="view completion" id="completionView" data-view="completion">
+      <section class="screen-head">
+        <h2>How do you feel now?</h2>
+      </section>
+      <section class="completion-options" id="completionOptions">
+        <button class="card-select" type="button" data-feeling="settled"><span class="label">More settled</span></button>
+        <button class="card-select" type="button" data-feeling="same"><span class="label">About the same</span></button>
+        <button class="card-select" type="button" data-feeling="activated"><span class="label">More activated</span></button>
+      </section>
+      <section class="completion-message" id="completionMessage" aria-live="polite"></section>
+      <section class="screen-actions">
+        <button class="primary" id="patternNoteBtn" type="button">Continue</button>
+        <button class="secondary" id="anotherSessionBtn" type="button">Start another session</button>
+        <button class="secondary" id="completionHomeBtn" type="button">Home</button>
+      </section>
+    </main>
+
+    <main class="view pattern-note" id="patternNoteView" data-view="patternNote">
+      <section class="screen-head">
+        <h2>What helped most, if anything?</h2>
+        <p>Optional pattern note. It stays on this device.</p>
+      </section>
+      <section class="pattern-options" id="helpfulGroup"></section>
+      <section class="section">
+        <h3 class="section-title">When might you use this again?</h3>
+        <div class="pattern-options" id="contextGroup"></div>
+      </section>
+      <section class="screen-actions">
+        <button class="primary" id="patternDoneBtn" type="button">Home</button>
+      </section>
+    </main>
+
+    <main class="view library" id="groundingLibraryView" data-view="groundingLibrary">
+      <section class="screen-head">
+        <h2>Grounding library</h2>
+        <p>Short practices for orienting before, during, or after a session.</p>
+      </section>
+      <section class="library-list" id="groundingLibraryList"></section>
+    </main>
+
+    <main class="view calibration" id="calibrationView" data-view="calibration">
+      <section class="screen-head">
+        <h2>Find Your Pace</h2>
+        <p>Three short samples. Choose what feels easy enough to follow.</p>
+      </section>
+      <section class="calibration-card">
+        <div class="calibration-stage">
+          <strong id="calibrationTitle">Ready</strong>
+          <span id="calibrationTimer">00:15</span>
+        </div>
+        <div class="calibration-canvas-wrap">
+          <canvas id="calibrationCanvas"></canvas>
+        </div>
+      </section>
+      <section class="section" id="calibrationQuestion" hidden>
+        <h3 class="section-title">Comfortable to follow?</h3>
+        <div class="pill-row" id="calibrationResponseGroup"></div>
+      </section>
+      <section class="completion-message" id="calibrationMessage" aria-live="polite"></section>
+      <section class="screen-actions">
+        <button class="primary" id="startCalibrationBtn" type="button">Start calibration</button>
+        <button class="secondary" id="calibrationDoneBtn" type="button" hidden>Done</button>
+      </section>
+    </main>
+
+    <main class="view settings" id="settingsView" data-view="settings">
+      <section class="screen-head">
+        <h2>Settings</h2>
+        <p>Defaults are saved on this device only.</p>
+      </section>
+      <div class="settings-scroll">
+        <section class="section">
+          <h3 class="section-title">Default session format</h3>
+          <div class="segmented two" id="settingsFormatGroup"></div>
+        </section>
+        <section class="section">
+          <h3 class="section-title">Default cue type</h3>
+          <div class="segmented four" id="settingsCueTypeGroup"></div>
+        </section>
+        <section class="section">
+          <h3 class="section-title">Default sensory pathway</h3>
+          <div class="segmented two" id="settingsPathwayGroup"></div>
+        </section>
+        <section class="section">
+          <h3 class="section-title">Default pace</h3>
+          <div class="pill-row" id="settingsPaceGroup"></div>
+        </section>
+        <section class="section">
+          <h3 class="section-title">Cue shape</h3>
+          <div class="segmented four" id="settingsCueShapeGroup"></div>
+        </section>
+        <section class="section">
+          <h3 class="section-title">Default visual width</h3>
+          <div class="pill-row" id="settingsWidthGroup"></div>
+        </section>
+        <section class="field">
+          <div class="range-row">
+            <label class="helper" for="settingsVolumeInput">Default sound volume</label>
+            <span class="helper" id="settingsVolumeValue">20%</span>
+            <input id="settingsVolumeInput" type="range" min="0" max="0.6" step="0.01" value="0.2">
+          </div>
+        </section>
+        <section class="field">
+          <div class="toggle-row">
+            <span>Reduce motion</span>
+            <label class="switch">
+              <input type="checkbox" id="reduceMotionInput">
+              <span class="track-switch" aria-hidden="true"></span>
+              <span class="sr-only">Reduce motion on/off</span>
+            </label>
+          </div>
+          <div class="toggle-row">
+            <span>Grounding prompts</span>
+            <label class="switch">
+              <input type="checkbox" id="groundingPromptsInput">
+              <span class="track-switch" aria-hidden="true"></span>
+              <span class="sr-only">Grounding prompts on/off</span>
+            </label>
+          </div>
+        </section>
+        <button class="secondary" id="settingsFindPaceBtn" type="button">Run Find Your Pace again</button>
+        <button class="danger" id="resetPreferencesBtn" type="button">Reset all preferences</button>
+      </div>
+    </main>
+
+    <main class="view about" id="aboutView" data-view="about">
+      <section class="screen-head">
+        <h2>About / safety</h2>
+      </section>
+      <section class="about-copy">
+        <p>Orbit is a personal grounding tool, not EMDR therapy or a substitute for professional care. Keep sessions neutral and manageable. Stop if you feel more activated, dizzy, detached, or unwell.</p>
+        <p>Alternating visual, audio, and touch-based cues are used in some therapeutic settings. This app does not guide trauma processing or provide clinical treatment.</p>
+        <p class="license">MIT License. This app stores preferences only in localStorage and makes no network requests.</p>
+      </section>
+    </main>
+  </div>
+
+  <section class="overlay" id="groundOverlay" role="dialog" aria-modal="true" aria-labelledby="groundOverlayTitle">
+    <div class="overlay-card">
+      <h2 id="groundOverlayTitle" class="sr-only">Ground now</h2>
+      <div class="grounding-list" id="groundOverlayCopy">
+        <p>Look around the room.</p>
+        <p>Name three ordinary objects.</p>
+        <p>Feel contact with the floor or chair.</p>
+      </div>
+      <div class="screen-actions">
+        <button class="primary" id="resumeFromGroundBtn" type="button">Resume session</button>
+        <button class="danger" id="endFromGroundBtn" type="button">End session</button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // Constants
+      const STORAGE_KEY = "orbitPreferences";
+      const BOUNDARY_COPY = "Orbit is a personal grounding tool, not EMDR therapy or a substitute for professional care. Keep sessions neutral and manageable. Stop if you feel more activated, dizzy, detached, or unwell.";
+      const SECONDARY_BOUNDARY_COPY = "Alternating visual, audio, and touch-based cues are used in some therapeutic settings. This app does not guide trauma processing or provide clinical treatment.";
+      const DEFAULTS = {
+        sessionFormat: "settle",
+        cueType: "visual",
+        secondaryCue: "audio",
+        cueShape: "glide",
+        sensoryPathway: "eyes-open",
+        anchor: "none",
+        pace: "steady",
+        width: "standard",
+        duration: "open",
+        audioEnabled: false,
+        volume: 0.2,
+        tone: "soft",
+        edgeCue: false,
+        reduceMotion: false,
+        groundingPrompts: true,
+        calibratedPace: "",
+        groundingFacts: { place: "", time: "", notice: "" },
+        steadyLabel: "",
+        lastPattern: null
+      };
+      const SESSION_FORMATS = [
+        { value: "quick-reset", label: "Quick reset", sub: "A brief rhythm for interrupting a loop or changing gears.", sets: 3, setSeconds: 20, pauseSeconds: 10, closing: "short" },
+        { value: "settle", label: "Settle", sub: "A steady sequence for easing into a calmer pace.", sets: 4, setSeconds: 30, pauseSeconds: 10, closing: "standard" },
+        { value: "long-unwind", label: "Long unwind", sub: "More time and space without one long uninterrupted run.", sets: 6, setSeconds: 45, pauseSeconds: 10, closing: "longer" },
+        { value: "freeform", label: "Freeform", sub: "Manual timer that counts up until you end it.", sets: 0, setSeconds: Infinity, pauseSeconds: 0, closing: "manual" }
+      ];
+      const PREFLIGHT_OPTIONS = [
+        { value: "present", label: "I feel basically present" },
+        { value: "overwhelmed", label: "I feel overwhelmed", recommendation: "Start small. A short, gentle set with grounding may be a better fit right now." },
+        { value: "numb", label: "I feel numb or disconnected", recommendation: "Try orienting to the room first. Static cues may feel easier than following motion." },
+        { value: "unsure", label: "I am unsure", recommendation: "Try a short orientation check before choosing a session." }
+      ];
+      const CUE_TYPES = [
+        { value: "visual", label: "Visual", sub: "Visual cue" },
+        { value: "audio", label: "Audio", sub: "Audio cue" },
+        { value: "touch", label: "Touch prompts", sub: "On-screen left / right" },
+        { value: "combined", label: "Combined", sub: "Visual plus one" }
+      ];
+      const SECONDARY_CUES = [
+        { value: "audio", label: "Audio", sub: "Visual + sound" },
+        { value: "touch", label: "Touch prompts", sub: "Visual + taps" }
+      ];
+      const CUE_SHAPES = [
+        { value: "glide", label: "Glide", sub: "Smooth crossing" },
+        { value: "dwell", label: "Dwell", sub: "Brief edge pause" },
+        { value: "pulse", label: "Pulse", sub: "Static alternating glow" },
+        { value: "soft-sweep", label: "Soft sweep", sub: "Lower contrast" }
+      ];
+      const SENSORY_PATHWAYS = [
+        { value: "eyes-open", label: "Eyes open visual", sub: "Follow the cue" },
+        { value: "eyes-soft", label: "Eyes soft / unfocused", sub: "Let it stay peripheral" },
+        { value: "audio-only", label: "Audio only", sub: "No moving visual" },
+        { value: "touch-only", label: "Touch prompts only", sub: "Left / right prompts" },
+        { value: "static-glow", label: "Static alternating glow", sub: "No moving orb" }
+      ];
+      const ANCHORS = [
+        { value: "feet", label: "Feel feet on floor" },
+        { value: "back", label: "Feel back against chair" },
+        { value: "sounds", label: "Notice room sounds" },
+        { value: "breath", label: "Notice breath moving" },
+        { value: "object", label: "Hold neutral object" },
+        { value: "none", label: "No anchor" }
+      ];
+      const PACES = [
+        { value: "gentle", label: "Gentle", cycles: 0.45 },
+        { value: "steady", label: "Steady", cycles: 0.75 },
+        { value: "brisk", label: "Brisk", cycles: 1.10 }
+      ];
+      const WIDTHS = [
+        { value: "narrow", label: "Narrow", scale: 0.52 },
+        { value: "standard", label: "Standard", scale: 0.72 },
+        { value: "wide", label: "Wide", scale: 0.88 }
+      ];
+      const DURATIONS = [
+        { value: "open", label: "Open-ended", seconds: Infinity }
+      ];
+      const TONES = [
+        { value: "soft", label: "Soft" },
+        { value: "clear", label: "Clear" },
+        { value: "warm", label: "Warm" }
+      ];
+      const NOTICE_OPTIONS = [
+        { value: "body", label: "Body sensation" },
+        { value: "emotion", label: "Emotion" },
+        { value: "thought", label: "Thought loop" },
+        { value: "nothing", label: "Nothing specific" },
+        { value: "skip", label: "Skip" }
+      ];
+      const SET_CHECK_OPTIONS = [
+        { value: "settled", label: "More settled" },
+        { value: "same", label: "About same" },
+        { value: "activated", label: "More activated" },
+        { value: "skip", label: "Skip" }
+      ];
+      const SET_CHECK_COPY = {
+        settled: { message: "Stay with what feels steady.", actions: ["Continue", "End session"] },
+        same: { message: "You can continue, slow things down, or stop here.", actions: ["Continue", "Switch to gentle", "End session"] },
+        activated: { message: "You do not need to push through this.", actions: ["Ground now", "End session"] }
+      };
+      const COMPLETION_COPY = {
+        settled: "Take a moment to notice what feels different.",
+        same: "That is useful information. You can stop here or try a gentler setting another time.",
+        activated: "Stop the session. Orient to the room, use a familiar grounding practice, and reach out for support if you need it."
+      };
+      const HELPFUL_OPTIONS = ["Visual rhythm", "Audio rhythm", "Touch prompts", "Pauses", "Grounding", "I am not sure", "Skip"];
+      const CONTEXT_OPTIONS = ["Work transition", "Before sleep", "Rumination", "Feeling scattered", "After a hard conversation", "Other", "Skip"];
+      const ORIENTATION_PROMPTS = ["Look around the room.", "Find three ordinary objects.", "Notice one color.", "Notice one texture.", "Feel contact with the floor or chair."];
+
+      // App state
+      const state = {
+        view: "home",
+        previousView: "home",
+        prefs: Object.assign({}, DEFAULTS),
+        setup: Object.assign({}, DEFAULTS),
+        isActive: false,
+        isPaused: false,
+        sessionStatus: "idle",
+        activeSetIndex: 0,
+        elapsedBeforePauseMs: 0,
+        setElapsedBeforePauseMs: 0,
+        runStartedAtPerfMs: 0,
+        startedAtPerfMs: 0,
+        raf: 0,
+        lastSide: null,
+        wakeLock: null,
+        audioSessionSet: false,
+        mediaActionBusy: false,
+        handlingAudioInterruption: false,
+        reducedBySystem: window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+        wasPausedByVisibility: false,
+        selectedPreflight: "present",
+        selectedNotice: "",
+        isIntensityBrakeActive: false,
+        softVisual: false,
+        groundReturnAction: "resume",
+        orientationTimer: 0,
+        orientationStartedAt: 0,
+        calibration: {
+          active: false,
+          index: 0,
+          responses: {},
+          raf: 0,
+          startedAt: 0,
+          chosen: ""
+        }
+      };
+
+      const audio = {
+        supported: !!(window.AudioContext || window.webkitAudioContext),
+        ctx: null,
+        master: null,
+        limiter: null,
+        sessionGain: null,
+        osc: null,
+        oscGain: null,
+        pan: null,
+        merger: null,
+        leftGain: null,
+        rightGain: null,
+        filter: null,
+        edgeOsc: null,
+        edgeGain: null
+      };
+
+      const canvasState = {
+        ctx: null,
+        dpr: 1,
+        width: 0,
+        height: 0,
+        lastDrawPosition: 0.5
+      };
+
+      const calibrationCanvasState = {
+        ctx: null,
+        dpr: 1,
+        width: 0,
+        height: 0
+      };
+
+      // DOM references
+      const els = {
+        manifestLink: document.getElementById("manifestLink"),
+        backBtn: document.getElementById("backBtn"),
+        aboutTopBtn: document.getElementById("aboutTopBtn"),
+        views: Array.from(document.querySelectorAll(".view")),
+        lastSetup: document.getElementById("lastSetup"),
+        beginBtn: document.getElementById("beginBtn"),
+        homeFormatGroup: document.getElementById("homeFormatGroup"),
+        groundingLibraryBtn: document.getElementById("groundingLibraryBtn"),
+        findPaceBtn: document.getElementById("findPaceBtn"),
+        settingsBtn: document.getElementById("settingsBtn"),
+        aboutBtn: document.getElementById("aboutBtn"),
+        preflightGroup: document.getElementById("preflightGroup"),
+        preflightRecommendation: document.getElementById("preflightRecommendation"),
+        preflightRecommendationText: document.getElementById("preflightRecommendationText"),
+        continueToSetupBtn: document.getElementById("continueToSetupBtn"),
+        orientationCheckBtn: document.getElementById("orientationCheckBtn"),
+        orientationTimer: document.getElementById("orientationTimer"),
+        orientationPrompt: document.getElementById("orientationPrompt"),
+        orientationContinueBtn: document.getElementById("orientationContinueBtn"),
+        sessionFormatGroup: document.getElementById("sessionFormatGroup"),
+        sensoryPathwayGroup: document.getElementById("sensoryPathwayGroup"),
+        cueShapeGroup: document.getElementById("cueShapeGroup"),
+        cueTypeGroup: document.getElementById("cueTypeGroup"),
+        combinedSection: document.getElementById("combinedSection"),
+        secondaryCueGroup: document.getElementById("secondaryCueGroup"),
+        anchorGroup: document.getElementById("anchorGroup"),
+        paceGroup: document.getElementById("paceGroup"),
+        setupFindPaceBtn: document.getElementById("setupFindPaceBtn"),
+        widthGroup: document.getElementById("widthGroup"),
+        freeformDurationSection: document.getElementById("freeformDurationSection"),
+        durationGroup: document.getElementById("durationGroup"),
+        audioPanel: document.getElementById("audioPanel"),
+        audioEnabledInput: document.getElementById("audioEnabledInput"),
+        volumeInput: document.getElementById("volumeInput"),
+        volumeValue: document.getElementById("volumeValue"),
+        toneGroup: document.getElementById("toneGroup"),
+        edgeCueInput: document.getElementById("edgeCueInput"),
+        beginSessionBtn: document.getElementById("beginSessionBtn"),
+        preGroundingAnchor: document.getElementById("preGroundingAnchor"),
+        startSessionBtn: document.getElementById("startSessionBtn"),
+        skipGroundingBtn: document.getElementById("skipGroundingBtn"),
+        tooMuchTopBtn: document.getElementById("tooMuchTopBtn"),
+        timerReadout: document.getElementById("timerReadout"),
+        timerLabel: document.getElementById("timerLabel"),
+        sessionStatusLine: document.getElementById("sessionStatusLine"),
+        anchorHint: document.getElementById("anchorHint"),
+        orbitCanvas: document.getElementById("orbitCanvas"),
+        tapLeft: document.getElementById("tapLeft"),
+        tapRight: document.getElementById("tapRight"),
+        sessionCopy: document.getElementById("sessionCopy"),
+        audioWarning: document.getElementById("audioWarning"),
+        pauseBtn: document.getElementById("pauseBtn"),
+        tooMuchBtn: document.getElementById("tooMuchBtn"),
+        groundNowBtn: document.getElementById("groundNowBtn"),
+        groundNowWideBtn: document.getElementById("groundNowWideBtn"),
+        endSessionBtn: document.getElementById("endSessionBtn"),
+        noticeGroup: document.getElementById("noticeGroup"),
+        setPauseOptions: document.getElementById("setPauseOptions"),
+        setPauseResponse: document.getElementById("setPauseResponse"),
+        setPauseActions: document.getElementById("setPauseActions"),
+        groundOverlay: document.getElementById("groundOverlay"),
+        groundOverlayCopy: document.getElementById("groundOverlayCopy"),
+        resumeFromGroundBtn: document.getElementById("resumeFromGroundBtn"),
+        endFromGroundBtn: document.getElementById("endFromGroundBtn"),
+        completionOptions: document.getElementById("completionOptions"),
+        completionMessage: document.getElementById("completionMessage"),
+        patternNoteBtn: document.getElementById("patternNoteBtn"),
+        anotherSessionBtn: document.getElementById("anotherSessionBtn"),
+        completionHomeBtn: document.getElementById("completionHomeBtn"),
+        helpfulGroup: document.getElementById("helpfulGroup"),
+        contextGroup: document.getElementById("contextGroup"),
+        patternDoneBtn: document.getElementById("patternDoneBtn"),
+        groundingLibraryList: document.getElementById("groundingLibraryList"),
+        calibrationTitle: document.getElementById("calibrationTitle"),
+        calibrationTimer: document.getElementById("calibrationTimer"),
+        calibrationCanvas: document.getElementById("calibrationCanvas"),
+        calibrationQuestion: document.getElementById("calibrationQuestion"),
+        calibrationResponseGroup: document.getElementById("calibrationResponseGroup"),
+        calibrationMessage: document.getElementById("calibrationMessage"),
+        startCalibrationBtn: document.getElementById("startCalibrationBtn"),
+        calibrationDoneBtn: document.getElementById("calibrationDoneBtn"),
+        settingsFormatGroup: document.getElementById("settingsFormatGroup"),
+        settingsCueTypeGroup: document.getElementById("settingsCueTypeGroup"),
+        settingsPathwayGroup: document.getElementById("settingsPathwayGroup"),
+        settingsPaceGroup: document.getElementById("settingsPaceGroup"),
+        settingsCueShapeGroup: document.getElementById("settingsCueShapeGroup"),
+        settingsWidthGroup: document.getElementById("settingsWidthGroup"),
+        settingsVolumeInput: document.getElementById("settingsVolumeInput"),
+        settingsVolumeValue: document.getElementById("settingsVolumeValue"),
+        reduceMotionInput: document.getElementById("reduceMotionInput"),
+        groundingPromptsInput: document.getElementById("groundingPromptsInput"),
+        settingsFindPaceBtn: document.getElementById("settingsFindPaceBtn"),
+        resetPreferencesBtn: document.getElementById("resetPreferencesBtn")
+      };
+
+      // Persistence
+      function safeParse(json) {
+        try {
+          return JSON.parse(json);
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function normalizePrefs(input) {
+        const next = Object.assign({}, DEFAULTS);
+        next.groundingFacts = Object.assign({}, DEFAULTS.groundingFacts);
+        if (!input || typeof input !== "object") return next;
+        if (SESSION_FORMATS.some(function (x) { return x.value === input.sessionFormat; })) next.sessionFormat = input.sessionFormat;
+        if (CUE_TYPES.some(function (x) { return x.value === input.cueType; })) next.cueType = input.cueType;
+        if (SECONDARY_CUES.some(function (x) { return x.value === input.secondaryCue; })) next.secondaryCue = input.secondaryCue;
+        if (CUE_SHAPES.some(function (x) { return x.value === input.cueShape; })) next.cueShape = input.cueShape;
+        if (SENSORY_PATHWAYS.some(function (x) { return x.value === input.sensoryPathway; })) next.sensoryPathway = input.sensoryPathway;
+        if (ANCHORS.some(function (x) { return x.value === input.anchor; })) next.anchor = input.anchor;
+        if (PACES.some(function (x) { return x.value === input.pace; })) next.pace = input.pace;
+        if (PACES.some(function (x) { return x.value === input.calibratedPace; })) next.calibratedPace = input.calibratedPace;
+        if (WIDTHS.some(function (x) { return x.value === input.width; })) next.width = input.width;
+        if (DURATIONS.some(function (x) { return x.value === input.duration; })) next.duration = input.duration;
+        if (TONES.some(function (x) { return x.value === input.tone; })) next.tone = input.tone;
+        ["audioEnabled", "edgeCue", "reduceMotion", "groundingPrompts"].forEach(function (key) {
+          if (typeof input[key] === "boolean") next[key] = input[key];
+        });
+        if (typeof input.volume === "number" && isFinite(input.volume)) {
+          next.volume = Math.max(0, Math.min(0.6, input.volume));
+        }
+        if (input.groundingFacts && typeof input.groundingFacts === "object") {
+          ["place", "time", "notice"].forEach(function (key) {
+            if (typeof input.groundingFacts[key] === "string") next.groundingFacts[key] = input.groundingFacts[key].slice(0, 120);
+          });
+        }
+        if (typeof input.steadyLabel === "string") next.steadyLabel = input.steadyLabel.slice(0, 80);
+        if (input.lastPattern && typeof input.lastPattern === "object") next.lastPattern = input.lastPattern;
+        return next;
+      }
+
+      function loadPrefs() {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        state.prefs = normalizePrefs(safeParse(raw));
+        state.setup = cloneConfig(state.prefs);
+      }
+
+      function savePrefs() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.prefs));
+        } catch (e) {}
+        updateLastSetup();
+      }
+
+      function resetPrefs() {
+        state.prefs = normalizePrefs(null);
+        state.setup = cloneConfig(state.prefs);
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch (e) {}
+        renderAllControls();
+        updateLastSetup();
+      }
+
+      // Audio engine
+      function setupAudioSessionHint() {
+        try {
+          if (navigator.audioSession) {
+            navigator.audioSession.type = "playback";
+            state.audioSessionSet = true;
+          }
+        } catch (e) {}
+      }
+
+      function waitForAudioResume(promise, timeoutMs) {
+        return Promise.race([
+          promise.then(function () { return true; }).catch(function () { return false; }),
+          new Promise(function (resolve) {
+            window.setTimeout(function () { resolve(false); }, timeoutMs || 800);
+          })
+        ]);
+      }
+
+      async function resumeAudioContextSafely() {
+        if (!audio.ctx) return false;
+        if (audio.ctx.state === "running") return true;
+        if (audio.ctx.state === "suspended" || audio.ctx.state === "interrupted") {
+          try { await waitForAudioResume(audio.ctx.resume(), 800); } catch (e) {}
+        }
+        return audio.ctx.state === "running";
+      }
+
+      async function ensureAudioContext() {
+        if (!audio.supported) return false;
+        if (!audio.ctx) {
+          audio.ctx = new (window.AudioContext || window.webkitAudioContext)();
+          audio.master = audio.ctx.createGain();
+          audio.limiter = audio.ctx.createDynamicsCompressor();
+          audio.sessionGain = audio.ctx.createGain();
+          audio.master.gain.value = state.setup.volume;
+          audio.sessionGain.gain.value = 0.0001;
+          audio.limiter.threshold.value = -5;
+          audio.limiter.knee.value = 8;
+          audio.limiter.ratio.value = 8;
+          audio.limiter.attack.value = 0.004;
+          audio.limiter.release.value = 0.22;
+          audio.sessionGain.connect(audio.master).connect(audio.limiter).connect(audio.ctx.destination);
+          audio.ctx.addEventListener("statechange", handleAudioContextStateChange);
+        }
+        try {
+          if (navigator.audioSession) navigator.audioSession.type = "playback";
+        } catch (e) {}
+        await resumeAudioContextSafely();
+        if (audio.ctx.state !== "running") {
+          try {
+            // iOS sometimes needs a silent buffer after the user gesture before normal graph playback is reliable.
+            const silent = audio.ctx.createBuffer(1, 1, 22050);
+            const src = audio.ctx.createBufferSource();
+            src.buffer = silent;
+            src.connect(audio.ctx.destination);
+            src.start(0);
+            await resumeAudioContextSafely();
+          } catch (e) {}
+        }
+        return audio.ctx.state === "running";
+      }
+
+      function rampAudioParam(param, value, seconds) {
+        if (!audio.ctx || !param) return;
+        const now = audio.ctx.currentTime;
+        const end = now + (seconds || 0.2);
+        if (typeof param.cancelAndHoldAtTime === "function") {
+          param.cancelAndHoldAtTime(now);
+        } else {
+          const current = param.value;
+          param.cancelScheduledValues(now);
+          param.setValueAtTime(current, now);
+        }
+        param.linearRampToValueAtTime(value, end);
+      }
+
+      function getToneConfig() {
+        if (state.setup.tone === "clear") {
+          return { type: "sine", frequency: 392, filter: 2200 };
+        }
+        if (state.setup.tone === "warm") {
+          return { type: "triangle", frequency: 320, filter: 900 };
+        }
+        return { type: "sine", frequency: 300, filter: 1200 };
+      }
+
+      function disconnectAudioNodes() {
+        ["osc", "edgeOsc"].forEach(function (key) {
+          if (audio[key]) {
+            try { audio[key].stop(audio.ctx ? audio.ctx.currentTime + 0.02 : 0); } catch (e) {}
+          }
+        });
+        ["osc", "oscGain", "pan", "merger", "leftGain", "rightGain", "filter", "edgeOsc", "edgeGain"].forEach(function (key) {
+          if (audio[key]) {
+            try { audio[key].disconnect(); } catch (e) {}
+            audio[key] = null;
+          }
+        });
+      }
+
+      function buildAudioGraph() {
+        if (!audio.ctx) return;
+        disconnectAudioNodes();
+        const cfg = getToneConfig();
+        const ctx = audio.ctx;
+        audio.osc = ctx.createOscillator();
+        audio.osc.type = cfg.type;
+        audio.osc.frequency.value = cfg.frequency;
+        audio.filter = ctx.createBiquadFilter();
+        audio.filter.type = "lowpass";
+        audio.filter.frequency.value = cfg.filter;
+        audio.oscGain = ctx.createGain();
+        audio.oscGain.gain.value = 0.28;
+        if (ctx.createStereoPanner) {
+          audio.pan = ctx.createStereoPanner();
+          audio.pan.pan.value = 0;
+          audio.osc.connect(audio.filter).connect(audio.oscGain).connect(audio.pan).connect(audio.sessionGain);
+        } else {
+          audio.merger = ctx.createChannelMerger(2);
+          audio.leftGain = ctx.createGain();
+          audio.rightGain = ctx.createGain();
+          audio.leftGain.gain.value = 0.5;
+          audio.rightGain.gain.value = 0.5;
+          audio.osc.connect(audio.filter).connect(audio.oscGain);
+          audio.oscGain.connect(audio.leftGain).connect(audio.merger, 0, 0);
+          audio.oscGain.connect(audio.rightGain).connect(audio.merger, 0, 1);
+          audio.merger.connect(audio.sessionGain);
+        }
+        if (state.setup.edgeCue) {
+          audio.edgeOsc = ctx.createOscillator();
+          audio.edgeOsc.type = "sine";
+          audio.edgeOsc.frequency.value = 420;
+          audio.edgeGain = ctx.createGain();
+          audio.edgeGain.gain.value = 0.0001;
+          audio.edgeOsc.connect(audio.edgeGain).connect(audio.sessionGain);
+          audio.edgeOsc.start(ctx.currentTime);
+        }
+        audio.osc.start(ctx.currentTime);
+      }
+
+      function setAudioPosition(position) {
+        if (!audio.ctx || !shouldPlayAudio(state.setup)) return;
+        const pan = (position - 0.5) * 2;
+        if (audio.pan) {
+          rampAudioParam(audio.pan.pan, pan, 0.035);
+        } else if (audio.leftGain && audio.rightGain) {
+          const left = Math.cos((pan + 1) * Math.PI / 4);
+          const right = Math.sin((pan + 1) * Math.PI / 4);
+          rampAudioParam(audio.leftGain.gain, left, 0.035);
+          rampAudioParam(audio.rightGain.gain, right, 0.035);
+        }
+      }
+
+      function triggerEdgeCue() {
+        if (!audio.ctx || !audio.edgeGain || !state.setup.edgeCue || !shouldPlayAudio(state.setup)) return;
+        const now = audio.ctx.currentTime;
+        audio.edgeGain.gain.cancelScheduledValues(now);
+        audio.edgeGain.gain.setValueAtTime(0.0001, now);
+        audio.edgeGain.gain.linearRampToValueAtTime(0.035, now + 0.035);
+        audio.edgeGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+      }
+
+      async function startAudioIfNeeded() {
+        if (!shouldPlayAudio(state.setup)) return;
+        const ok = await ensureAudioContext();
+        if (!ok) {
+          els.audioWarning.hidden = false;
+          return;
+        }
+        els.audioWarning.hidden = true;
+        buildAudioGraph();
+        rampAudioParam(audio.master.gain, state.setup.volume, 0.1);
+        const now = audio.ctx.currentTime;
+        audio.sessionGain.gain.cancelScheduledValues(now);
+        audio.sessionGain.gain.setValueAtTime(0.0001, now);
+        audio.sessionGain.gain.linearRampToValueAtTime(1, now + 0.7);
+      }
+
+      async function fadeOutAudio(seconds) {
+        if (!shouldPlayAudio(state.setup) || !audio.ctx || !audio.sessionGain) return;
+        if (audio.ctx.state === "suspended") {
+          const resumed = await resumeAudioContextSafely();
+          if (!resumed) return;
+        }
+        const fade = seconds || 0.4;
+        const now = audio.ctx.currentTime;
+        audio.sessionGain.gain.cancelScheduledValues(now);
+        audio.sessionGain.gain.setValueAtTime(audio.sessionGain.gain.value, now);
+        audio.sessionGain.gain.linearRampToValueAtTime(0.0001, now + fade);
+      }
+
+      async function suspendAudioAfterFade(delayMs) {
+        if (!audio.ctx) return;
+        window.setTimeout(async function () {
+          try {
+            if (audio.ctx && (state.isPaused || !state.isActive)) await audio.ctx.suspend();
+          } catch (e) {}
+        }, delayMs || 450);
+      }
+
+      async function pauseForAudioInterruption() {
+        if (!state.isActive || state.isPaused) return;
+        const delta = performance.now() - state.runStartedAtPerfMs;
+        state.elapsedBeforePauseMs += delta;
+        state.setElapsedBeforePauseMs += delta;
+        state.isPaused = true;
+        cancelAnimationFrame(state.raf);
+        state.raf = 0;
+        await releaseWakeLock();
+        updateTimer();
+        els.pauseBtn.textContent = "Resume";
+        syncMediaSessionPlaybackState("paused");
+        syncMediaSessionPosition(true);
+      }
+
+      function handleAudioContextStateChange() {
+        if (!audio.ctx || state.handlingAudioInterruption) return;
+        const interrupted = audio.ctx.state === "interrupted" || audio.ctx.state === "suspended";
+        if (!interrupted || !state.isActive || state.isPaused || !shouldPlayAudio(state.setup)) return;
+        state.handlingAudioInterruption = true;
+        pauseForAudioInterruption()
+          .catch(function () {})
+          .then(function () { state.handlingAudioInterruption = false; });
+      }
+
+      // Canvas renderer
+      function shouldReduceMotion() {
+        return state.prefs.reduceMotion || state.setup.reduceMotion || state.reducedBySystem;
+      }
+
+      function sizeCanvas() {
+        const rect = els.orbitCanvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvasState.dpr = dpr;
+        canvasState.width = Math.max(1, Math.round(rect.width * dpr));
+        canvasState.height = Math.max(1, Math.round(rect.height * dpr));
+        els.orbitCanvas.width = canvasState.width;
+        els.orbitCanvas.height = canvasState.height;
+        canvasState.ctx = els.orbitCanvas.getContext("2d");
+        drawFrame(canvasState.lastDrawPosition, 0);
+      }
+
+      function sizeCalibrationCanvas() {
+        const rect = els.calibrationCanvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        calibrationCanvasState.dpr = dpr;
+        calibrationCanvasState.width = Math.max(1, Math.round(rect.width * dpr));
+        calibrationCanvasState.height = Math.max(1, Math.round(rect.height * dpr));
+        els.calibrationCanvas.width = calibrationCanvasState.width;
+        els.calibrationCanvas.height = calibrationCanvasState.height;
+        calibrationCanvasState.ctx = els.calibrationCanvas.getContext("2d");
+        drawCalibrationFrame(0.5, 0, "steady");
+      }
+
+      function easeInOutSine(t) {
+        return 0.5 - 0.5 * Math.cos(Math.PI * Math.max(0, Math.min(1, t)));
+      }
+
+      function dwellWave(raw, dwell) {
+        const d = dwell == null ? 0.09 : dwell;
+        const half = raw % 1;
+        if (half < d) return 0;
+        if (half > 1 - d) return 1;
+        return easeInOutSine((half - d) / (1 - d * 2));
+      }
+
+      function shouldUseStaticCue(cfg) {
+        return shouldReduceMotion() ||
+          cfg.cueShape === "pulse" ||
+          cfg.sensoryPathway === "static-glow" ||
+          cfg.sensoryPathway === "audio-only" ||
+          cfg.sensoryPathway === "touch-only";
+      }
+
+      function sessionPosition(elapsedSec, cfgOverride) {
+        const cfg = cfgOverride || state.setup;
+        const pace = getPaceConfig(cfg.pace);
+        let cycles = pace.cycles;
+        if (cfg.sensoryPathway === "eyes-soft") cycles *= 0.82;
+        if (cfg.cueShape === "soft-sweep") cycles *= 0.78;
+        const raw = elapsedSec * cycles;
+        const forward = Math.floor(raw) % 2 === 0;
+        if (shouldUseStaticCue(cfg)) return forward ? 0 : 1;
+        const dwell = cfg.cueShape === "dwell" ? 0.17 : 0.07;
+        const eased = dwellWave(raw, dwell);
+        return forward ? eased : 1 - eased;
+      }
+
+      function drawFrame(position, elapsedSec, options) {
+        const ctx = canvasState.ctx;
+        if (!ctx) return;
+        const opts = options || {};
+        const cfg = opts.cfg || state.setup;
+        const w = canvasState.width;
+        const h = canvasState.height;
+        const dpr = canvasState.dpr;
+        const cx = w / 2;
+        const trackY = h * 0.52;
+        const widthCfg = getWidthConfig(cfg.width);
+        const trackW = Math.min(w * widthCfg.scale, w - 64 * dpr);
+        const x0 = cx - trackW / 2;
+        const x1 = cx + trackW / 2;
+        const orbX = x0 + (x1 - x0) * position;
+        const orbR = Math.max(22 * dpr, Math.min(42 * dpr, w * 0.085));
+        const staticCue = opts.staticCue || shouldUseStaticCue(cfg);
+        const softened = state.softVisual || cfg.cueShape === "soft-sweep" || cfg.sensoryPathway === "eyes-soft";
+        const alphaScale = softened ? 0.58 : 1;
+        ctx.clearRect(0, 0, w, h);
+
+        const bg = ctx.createRadialGradient(cx, trackY, 10 * dpr, cx, trackY, Math.max(w, h) * 0.58);
+        bg.addColorStop(0, "rgba(240, 185, 110, " + (0.075 * alphaScale).toFixed(3) + ")");
+        bg.addColorStop(0.56, "rgba(158, 187, 208, " + (0.035 * alphaScale).toFixed(3) + ")");
+        bg.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.save();
+        ctx.lineCap = "round";
+        ctx.strokeStyle = "rgba(241, 236, 226, " + (0.13 * alphaScale).toFixed(3) + ")";
+        ctx.lineWidth = 3 * dpr;
+        ctx.beginPath();
+        ctx.moveTo(x0, trackY);
+        ctx.lineTo(x1, trackY);
+        ctx.stroke();
+
+        const sideAlpha = staticCue ? 0.92 : 0.72;
+        [
+          { color: "158, 187, 208", x: x0, active: position < 0.5 },
+          { color: "169, 181, 143", x: x1, active: position >= 0.5 }
+        ].forEach(function (item) {
+          const pulse = item.active ? 1 + Math.sin(elapsedSec * 5) * 0.05 : 1;
+          const r = (item.active && staticCue ? 34 : 9) * dpr * pulse;
+          const glow = ctx.createRadialGradient(item.x, trackY, 2 * dpr, item.x, trackY, r * 2.4);
+          glow.addColorStop(0, "rgba(" + item.color + ", " + ((item.active ? sideAlpha : 0.3) * alphaScale).toFixed(3) + ")");
+          glow.addColorStop(1, "rgba(" + item.color + ", 0)");
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(item.x, trackY, r * 2.4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "rgba(" + item.color + ", " + ((item.active ? 0.85 : 0.45) * alphaScale).toFixed(3) + ")";
+          ctx.beginPath();
+          ctx.arc(item.x, trackY, (item.active && staticCue ? 12 : 9) * dpr, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        if (!staticCue) {
+          const glow = ctx.createRadialGradient(orbX, trackY, orbR * 0.1, orbX, trackY, orbR * 3.2);
+          glow.addColorStop(0, "rgba(255, 214, 151, " + (0.78 * alphaScale).toFixed(3) + ")");
+          glow.addColorStop(0.34, "rgba(240, 185, 110, " + (0.23 * alphaScale).toFixed(3) + ")");
+          glow.addColorStop(1, "rgba(240, 185, 110, 0)");
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(orbX, trackY, orbR * 3.2, 0, Math.PI * 2);
+          ctx.fill();
+
+          const core = ctx.createRadialGradient(orbX - orbR * 0.22, trackY - orbR * 0.24, orbR * 0.1, orbX, trackY, orbR);
+          core.addColorStop(0, softened ? "#fbefd7" : "#fff4d7");
+          core.addColorStop(0.52, softened ? "#dcae74" : "#f3bd75");
+          core.addColorStop(1, "#8e6743");
+          ctx.globalAlpha = softened ? 0.82 : 1;
+          ctx.fillStyle = core;
+          ctx.beginPath();
+          ctx.arc(orbX, trackY, orbR, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+        ctx.restore();
+        canvasState.lastDrawPosition = position;
+      }
+
+      function drawCalibrationFrame(position, elapsedSec, paceValue) {
+        const ctx = calibrationCanvasState.ctx;
+        if (!ctx) return;
+        const w = calibrationCanvasState.width;
+        const h = calibrationCanvasState.height;
+        const dpr = calibrationCanvasState.dpr;
+        ctx.clearRect(0, 0, w, h);
+        const x0 = 40 * dpr;
+        const x1 = w - 40 * dpr;
+        const y = h * 0.52;
+        const x = x0 + (x1 - x0) * position;
+        ctx.strokeStyle = "rgba(241, 236, 226, 0.14)";
+        ctx.lineWidth = 3 * dpr;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(x0, y);
+        ctx.lineTo(x1, y);
+        ctx.stroke();
+        ctx.fillStyle = paceValue === "gentle" ? "#a9b58f" : paceValue === "brisk" ? "#9ebbd0" : "#f0b96e";
+        ctx.beginPath();
+        ctx.arc(x, y, 24 * dpr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function animationLoop() {
+        if (!state.isActive || state.isPaused) return;
+        if (state.sessionStatus !== "active-set" && state.sessionStatus !== "freeform") return;
+        const elapsedSec = currentSetElapsedMs() / 1000;
+        const position = sessionPosition(elapsedSec);
+        drawFrame(position, elapsedSec);
+        setAudioPosition(position);
+        updateTouchPrompts(position);
+        updateTimer();
+        if (isSetBased() && currentSetElapsedMs() >= getFormat(state.setup.sessionFormat).setSeconds * 1000) {
+          endSet();
+          return;
+        }
+        state.raf = requestAnimationFrame(animationLoop);
+      }
+
+      // Session timer
+      function getFormat(value) {
+        return SESSION_FORMATS.find(function (x) { return x.value === value; }) || SESSION_FORMATS[1];
+      }
+
+      function getPaceConfig(value) {
+        return PACES.find(function (x) { return x.value === value; }) || PACES[1];
+      }
+
+      function getWidthConfig(value) {
+        return WIDTHS.find(function (x) { return x.value === value; }) || WIDTHS[1];
+      }
+
+      function isSetBased() {
+        return getFormat(state.setup.sessionFormat).sets > 0;
+      }
+
+      function sessionSeconds() {
+        const format = getFormat(state.setup.sessionFormat);
+        if (!format.sets) return Infinity;
+        return format.sets * format.setSeconds;
+      }
+
+      function currentElapsedMs() {
+        if (!state.isActive) return state.elapsedBeforePauseMs;
+        if (state.isPaused) return state.elapsedBeforePauseMs;
+        return state.elapsedBeforePauseMs + (performance.now() - state.runStartedAtPerfMs);
+      }
+
+      function currentSetElapsedMs() {
+        if (!state.isActive) return state.setElapsedBeforePauseMs;
+        if (state.isPaused) return state.setElapsedBeforePauseMs;
+        return state.setElapsedBeforePauseMs + (performance.now() - state.runStartedAtPerfMs);
+      }
+
+      function formatTime(totalSeconds) {
+        if (totalSeconds === Infinity) return "00:00";
+        const seconds = Math.max(0, Math.ceil(totalSeconds));
+        const mm = String(Math.floor(seconds / 60)).padStart(2, "0");
+        const ss = String(seconds % 60).padStart(2, "0");
+        return mm + ":" + ss;
+      }
+
+      function formatElapsed(totalSeconds) {
+        const seconds = Math.max(0, Math.floor(totalSeconds));
+        const mm = String(Math.floor(seconds / 60)).padStart(2, "0");
+        const ss = String(seconds % 60).padStart(2, "0");
+        return mm + ":" + ss;
+      }
+
+      function updateTimer() {
+        const format = getFormat(state.setup.sessionFormat);
+        if (isSetBased()) {
+          const remaining = Math.max(0, format.setSeconds - currentSetElapsedMs() / 1000);
+          els.timerReadout.textContent = formatTime(remaining);
+          els.timerLabel.textContent = "Set " + (state.activeSetIndex + 1) + " of " + format.sets;
+        } else {
+          els.timerReadout.textContent = formatElapsed(currentElapsedMs() / 1000);
+          els.timerLabel.textContent = "Freeform";
+        }
+        syncMediaSessionPosition(false);
+      }
+
+      // Wake lock
+      async function acquireWakeLock() {
+        try {
+          if (!("wakeLock" in navigator)) return;
+          if (state.wakeLock) return;
+          const lock = await navigator.wakeLock.request("screen");
+          state.wakeLock = lock;
+          lock.addEventListener("release", function () {
+            if (state.wakeLock === lock) state.wakeLock = null;
+            if (state.isActive && !state.isPaused && document.visibilityState === "visible") {
+              window.setTimeout(acquireWakeLock, 250);
+            }
+          });
+        } catch (e) {}
+      }
+
+      async function releaseWakeLock() {
+        if (!state.wakeLock) return;
+        try { await state.wakeLock.release(); } catch (e) {}
+        state.wakeLock = null;
+      }
+
+      // Media Session
+      function syncMediaSessionMetadata() {
+        if (!("mediaSession" in navigator) || typeof MediaMetadata === "undefined") return;
+        try {
+          navigator.mediaSession.metadata = new MediaMetadata({
+            title: "Orbit",
+            artist: "Personal grounding tool",
+            album: cueSummary(state.setup)
+          });
+        } catch (e) {}
+      }
+
+      function syncMediaSessionPlaybackState(nextState) {
+        if (!("mediaSession" in navigator)) return;
+        try {
+          navigator.mediaSession.playbackState = nextState || (state.isActive && !state.isPaused ? "playing" : "paused");
+        } catch (e) {}
+      }
+
+      function syncMediaSessionPosition(force) {
+        if (!("mediaSession" in navigator) || typeof navigator.mediaSession.setPositionState !== "function") return;
+        if (!state.isActive) return;
+        const elapsed = Math.max(0, currentElapsedMs() / 1000);
+        const duration = sessionSeconds();
+        try {
+          if (duration === Infinity) {
+            if (force) navigator.mediaSession.setPositionState();
+            return;
+          }
+          navigator.mediaSession.setPositionState({
+            duration: duration,
+            playbackRate: state.isPaused ? 0 : 1,
+            position: Math.min(duration, elapsed)
+          });
+        } catch (e) {}
+      }
+
+      function runMediaAction(action) {
+        if (state.mediaActionBusy) return;
+        state.mediaActionBusy = true;
+        Promise.resolve()
+          .then(action)
+          .catch(function () {})
+          .then(function () {
+            state.mediaActionBusy = false;
+            syncMediaSessionPlaybackState();
+            syncMediaSessionPosition(true);
+          });
+      }
+
+      function setupMediaSessionControls() {
+        if (!("mediaSession" in navigator)) return;
+        [
+          ["play", function () { runMediaAction(function () { if (state.isActive && state.isPaused) return resumeSession(); }); }],
+          ["pause", function () { runMediaAction(function () { if (state.isActive && !state.isPaused) return pauseSession(); }); }],
+          ["stop", function () { runMediaAction(function () { if (state.isActive) return endSession(); }); }]
+        ].forEach(function (entry) {
+          try { navigator.mediaSession.setActionHandler(entry[0], entry[1]); } catch (e) {}
+        });
+        ["seekbackward", "seekforward", "previoustrack", "nexttrack"].forEach(function (action) {
+          try { navigator.mediaSession.setActionHandler(action, null); } catch (e) {}
+        });
+      }
+
+      // UI rendering
+      function setView(view) {
+        clearOrientationTimer();
+        if (view !== "calibration") {
+          cancelAnimationFrame(state.calibration.raf);
+          state.calibration.raf = 0;
+        }
+        state.previousView = state.view;
+        state.view = view;
+        els.views.forEach(function (el) {
+          el.classList.toggle("active", el.dataset.view === view);
+        });
+        els.backBtn.hidden = view === "home" || view === "session" || view === "setPause";
+        if (view === "session") window.setTimeout(sizeCanvas, 0);
+        if (view === "calibration") window.setTimeout(sizeCalibrationCanvas, 0);
+      }
+
+      function createChoiceButton(item, selected, onClick, type) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = type === "card" ? "card-select" : "pill";
+        btn.classList.toggle("selected", selected);
+        btn.setAttribute("aria-pressed", selected ? "true" : "false");
+        if (type === "card") {
+          btn.innerHTML = '<span class="label"></span><span class="sub"></span>';
+          btn.querySelector(".label").textContent = item.label;
+          btn.querySelector(".sub").textContent = item.sub || "";
+        } else {
+          btn.textContent = item.label;
+        }
+        btn.addEventListener("click", onClick);
+        return btn;
+      }
+
+      function renderChoiceGroup(container, items, selectedValue, onSelect, type) {
+        container.innerHTML = "";
+        items.forEach(function (item) {
+          container.appendChild(createChoiceButton(item, item.value === selectedValue, function () {
+            onSelect(item.value);
+          }, type));
+        });
+      }
+
+      function needsAudioControls(cfg) {
+        return cfg.sensoryPathway === "audio-only" ||
+          cfg.cueType === "audio" ||
+          (cfg.cueType === "combined" && cfg.secondaryCue === "audio");
+      }
+
+      function shouldPlayAudio(cfg) {
+        return needsAudioControls(cfg) && cfg.audioEnabled;
+      }
+
+      function usesTouchPrompts(cfg) {
+        return cfg.sensoryPathway === "touch-only" ||
+          cfg.cueType === "touch" ||
+          (cfg.cueType === "combined" && cfg.secondaryCue === "touch");
+      }
+
+      function applyCueShape(shape) {
+        if (!CUE_SHAPES.some(function (x) { return x.value === shape; })) return;
+        state.setup.cueShape = shape;
+        if (shape === "pulse") state.setup.sensoryPathway = "static-glow";
+        renderSetupControls();
+        drawFrame(sessionPosition(currentSetElapsedMs() / 1000), currentSetElapsedMs() / 1000);
+      }
+
+      function applySensoryPathway(pathway) {
+        if (!SENSORY_PATHWAYS.some(function (x) { return x.value === pathway; })) return;
+        state.setup.sensoryPathway = pathway;
+        if (pathway === "audio-only") {
+          state.setup.cueType = "audio";
+          state.setup.audioEnabled = true;
+        }
+        if (pathway === "touch-only") {
+          state.setup.cueType = "touch";
+          state.setup.audioEnabled = false;
+        }
+        if (pathway === "static-glow") {
+          state.setup.cueShape = "pulse";
+          state.setup.audioEnabled = false;
+        }
+        renderSetupControls();
+      }
+
+      function cueSummary(cfg) {
+        const format = getFormat(cfg.sessionFormat);
+        const pace = getPaceConfig(cfg.pace);
+        const shape = CUE_SHAPES.find(function (x) { return x.value === cfg.cueShape; }) || CUE_SHAPES[0];
+        const pathway = SENSORY_PATHWAYS.find(function (x) { return x.value === cfg.sensoryPathway; }) || SENSORY_PATHWAYS[0];
+        const audioLabel = shouldPlayAudio(cfg) ? "Audio on" : "Audio off";
+        return format.label + " - " + pace.label + " pace - " + shape.label + " - " + pathway.label + " - " + audioLabel;
+      }
+
+      function updateLastSetup() {
+        els.lastSetup.textContent = cueSummary(state.prefs);
+      }
+
+      function renderHomeFormats() {
+        renderChoiceGroup(els.homeFormatGroup, SESSION_FORMATS, state.prefs.sessionFormat, function (value) {
+          beginPreflight(value);
+        }, "card");
+      }
+
+      function renderPreflight() {
+        renderChoiceGroup(els.preflightGroup, PREFLIGHT_OPTIONS, state.selectedPreflight, function (value) {
+          state.selectedPreflight = value;
+          applyPreflightChoice(value);
+          renderPreflight();
+        }, "card");
+        const item = PREFLIGHT_OPTIONS.find(function (x) { return x.value === state.selectedPreflight; });
+        const rec = item && item.recommendation;
+        els.preflightRecommendation.hidden = !rec;
+        els.preflightRecommendationText.textContent = rec || "";
+        els.orientationCheckBtn.hidden = state.selectedPreflight !== "unsure";
+      }
+
+      function renderSetupControls() {
+        renderChoiceGroup(els.sessionFormatGroup, SESSION_FORMATS, state.setup.sessionFormat, function (value) {
+          state.setup.sessionFormat = value;
+          renderSetupControls();
+        }, "card");
+        renderChoiceGroup(els.sensoryPathwayGroup, SENSORY_PATHWAYS, state.setup.sensoryPathway, function (value) {
+          applySensoryPathway(value);
+        }, "card");
+        renderChoiceGroup(els.cueShapeGroup, CUE_SHAPES, state.setup.cueShape, function (value) {
+          applyCueShape(value);
+        }, "card");
+        renderChoiceGroup(els.cueTypeGroup, CUE_TYPES, state.setup.cueType, function (value) {
+          state.setup.cueType = value;
+          if (value === "audio") state.setup.audioEnabled = true;
+          if (value === "touch" || value === "visual") state.setup.audioEnabled = false;
+          renderSetupControls();
+        }, "card");
+        els.combinedSection.hidden = state.setup.cueType !== "combined";
+        renderChoiceGroup(els.secondaryCueGroup, SECONDARY_CUES, state.setup.secondaryCue, function (value) {
+          state.setup.secondaryCue = value;
+          if (value === "audio") state.setup.audioEnabled = true;
+          renderSetupControls();
+        }, "card");
+        renderChoiceGroup(els.anchorGroup, ANCHORS, state.setup.anchor, function (value) {
+          state.setup.anchor = value;
+          renderSetupControls();
+        }, "card");
+        renderChoiceGroup(els.paceGroup, PACES, state.setup.pace, function (value) {
+          state.setup.pace = value;
+          renderSetupControls();
+        }, "pill");
+        renderChoiceGroup(els.widthGroup, WIDTHS, state.setup.width, function (value) {
+          state.setup.width = value;
+          renderSetupControls();
+        }, "pill");
+        renderChoiceGroup(els.durationGroup, DURATIONS, state.setup.duration, function (value) {
+          state.setup.duration = value;
+          renderSetupControls();
+        }, "pill");
+        renderChoiceGroup(els.toneGroup, TONES, state.setup.tone, function (value) {
+          state.setup.tone = value;
+          renderSetupControls();
+        }, "pill");
+        els.freeformDurationSection.hidden = true;
+        els.audioPanel.classList.toggle("visible", needsAudioControls(state.setup));
+        els.audioEnabledInput.checked = state.setup.audioEnabled;
+        els.volumeInput.value = String(state.setup.volume);
+        els.volumeValue.textContent = Math.round(state.setup.volume * 100) + "%";
+        els.edgeCueInput.checked = state.setup.edgeCue;
+        updatePreGroundingAnchor();
+      }
+
+      function updatePreference(key, value) {
+        state.prefs[key] = value;
+        state.setup = cloneConfig(state.prefs);
+        savePrefs();
+        renderAllControls();
+      }
+
+      function renderSettingsControls() {
+        renderChoiceGroup(els.settingsFormatGroup, SESSION_FORMATS, state.prefs.sessionFormat, function (value) {
+          updatePreference("sessionFormat", value);
+        }, "card");
+        renderChoiceGroup(els.settingsCueTypeGroup, CUE_TYPES, state.prefs.cueType, function (value) {
+          updatePreference("cueType", value);
+        }, "card");
+        renderChoiceGroup(els.settingsPathwayGroup, SENSORY_PATHWAYS, state.prefs.sensoryPathway, function (value) {
+          state.prefs.sensoryPathway = value;
+          if (value === "audio-only") {
+            state.prefs.cueType = "audio";
+            state.prefs.audioEnabled = true;
+          }
+          if (value === "touch-only") {
+            state.prefs.cueType = "touch";
+            state.prefs.audioEnabled = false;
+          }
+          if (value === "static-glow") {
+            state.prefs.cueShape = "pulse";
+            state.prefs.audioEnabled = false;
+          }
+          state.setup = cloneConfig(state.prefs);
+          savePrefs();
+          renderAllControls();
+        }, "card");
+        renderChoiceGroup(els.settingsPaceGroup, PACES, state.prefs.pace, function (value) {
+          updatePreference("pace", value);
+        }, "pill");
+        renderChoiceGroup(els.settingsCueShapeGroup, CUE_SHAPES, state.prefs.cueShape, function (value) {
+          updatePreference("cueShape", value);
+        }, "card");
+        renderChoiceGroup(els.settingsWidthGroup, WIDTHS, state.prefs.width, function (value) {
+          updatePreference("width", value);
+        }, "pill");
+        els.settingsVolumeInput.value = String(state.prefs.volume);
+        els.settingsVolumeValue.textContent = Math.round(state.prefs.volume * 100) + "%";
+        els.reduceMotionInput.checked = state.prefs.reduceMotion;
+        els.groundingPromptsInput.checked = state.prefs.groundingPrompts;
+      }
+
+      function renderGroundingLibrary() {
+        els.groundingLibraryList.innerHTML = "";
+        const cards = [
+          { title: "Room orienting", body: "Let your eyes move slowly around the room. Find three ordinary objects. Notice one color, one texture, and one shape." },
+          { title: "Feet and pressure", body: "Feel your feet meet the floor. Notice the support beneath you. Press gently down, then release." },
+          { title: "Temperature shift", body: "Try a small change in temperature. Cool water, fresh air, or something cool in your hand may help you reorient." },
+          { title: "5-4-3-2-1", body: "Name five things you can see, four things you can feel, three things you can hear, two things you can smell, and one thing you can taste or appreciate." },
+          { title: "Transition ritual", body: "Look around, drink water or change posture, then choose the next small thing." }
+        ];
+        cards.slice(0, 3).forEach(addGroundingCard);
+        addFactsCard();
+        cards.slice(3, 4).forEach(addGroundingCard);
+        addSteadyImageCard();
+        cards.slice(4).forEach(addGroundingCard);
+
+        function addGroundingCard(card) {
+          const el = document.createElement("article");
+          el.className = "grounding-card";
+          el.innerHTML = "<h3></h3><p></p>";
+          el.querySelector("h3").textContent = card.title;
+          el.querySelector("p").textContent = card.body;
+          els.groundingLibraryList.appendChild(el);
+        }
+
+        function addFactsCard() {
+          const el = document.createElement("article");
+          el.className = "grounding-card";
+          el.innerHTML = '<h3>Name the facts</h3><div class="facts-grid"></div>';
+          const grid = el.querySelector(".facts-grid");
+          [
+            ["place", "I am in:"],
+            ["time", "It is:"],
+            ["notice", "Right now, I can notice:"]
+          ].forEach(function (item) {
+            const label = document.createElement("label");
+            const input = document.createElement("input");
+            label.textContent = item[1];
+            input.type = "text";
+            input.value = state.prefs.groundingFacts[item[0]] || "";
+            input.addEventListener("input", function () {
+              state.prefs.groundingFacts[item[0]] = input.value.slice(0, 120);
+              savePrefs();
+            });
+            label.appendChild(input);
+            grid.appendChild(label);
+          });
+          els.groundingLibraryList.appendChild(el);
+        }
+
+        function addSteadyImageCard() {
+          const el = document.createElement("article");
+          el.className = "grounding-card";
+          el.innerHTML = '<h3>Steady-enough image</h3><p>Bring to mind a place, image, object, or memory that feels steady enough to return to.</p><label>Optional label<input type="text" id="steadyLabelInput"></label>';
+          const input = el.querySelector("input");
+          input.value = state.prefs.steadyLabel || "";
+          input.addEventListener("input", function () {
+            state.prefs.steadyLabel = input.value.slice(0, 80);
+            savePrefs();
+          });
+          els.groundingLibraryList.appendChild(el);
+        }
+      }
+
+      function renderPatternOptions() {
+        els.helpfulGroup.innerHTML = "";
+        els.contextGroup.innerHTML = "";
+        HELPFUL_OPTIONS.forEach(function (label) {
+          els.helpfulGroup.appendChild(createChoiceButton({ value: label, label: label }, false, function () {
+            savePatternNote("helpful", label);
+            markGroupSelected(els.helpfulGroup, label);
+          }, "pill"));
+        });
+        CONTEXT_OPTIONS.forEach(function (label) {
+          els.contextGroup.appendChild(createChoiceButton({ value: label, label: label }, false, function () {
+            savePatternNote("context", label);
+            markGroupSelected(els.contextGroup, label);
+          }, "pill"));
+        });
+      }
+
+      function markGroupSelected(container, label) {
+        Array.from(container.children).forEach(function (button) {
+          button.classList.toggle("selected", button.textContent === label);
+        });
+      }
+
+      function savePatternNote(kind, value) {
+        const existing = state.prefs.lastPattern || {};
+        const next = {
+          helpful: kind === "helpful" ? value : existing.helpful || "",
+          context: kind === "context" ? value : existing.context || "",
+          format: state.setup.sessionFormat,
+          settings: {
+            pace: state.setup.pace,
+            cueShape: state.setup.cueShape,
+            sensoryPathway: state.setup.sensoryPathway
+          },
+          timestamp: new Date().toISOString()
+        };
+        state.prefs.lastPattern = next;
+        savePrefs();
+      }
+
+      function renderAllControls() {
+        renderHomeFormats();
+        renderPreflight();
+        renderSetupControls();
+        renderSettingsControls();
+        renderGroundingLibrary();
+        updateLastSetup();
+      }
+
+      function updateTouchPrompts(position) {
+        const touchOn = usesTouchPrompts(state.setup);
+        const side = position < 0.5 ? "left" : "right";
+        els.tapLeft.classList.toggle("active", touchOn && side === "left");
+        els.tapRight.classList.toggle("active", touchOn && side === "right");
+        if (touchOn && side !== state.lastSide) {
+          state.lastSide = side;
+          if (position < 0.08 || position > 0.92) triggerEdgeCue();
+        }
+      }
+
+      function openGroundingLibrary() {
+        renderGroundingLibrary();
+        setView("groundingLibrary");
+      }
+
+      // Session controls
+      function cloneConfig(cfg) {
+        const next = Object.assign({}, cfg);
+        next.groundingFacts = Object.assign({}, cfg.groundingFacts || DEFAULTS.groundingFacts);
+        return next;
+      }
+
+      function beginPreflight(formatValue) {
+        state.setup = cloneConfig(state.prefs);
+        if (formatValue) state.setup.sessionFormat = formatValue;
+        state.selectedPreflight = "present";
+        renderPreflight();
+        setView("preflight");
+      }
+
+      function applyPreflightChoice(value) {
+        const chosenFormat = state.setup.sessionFormat;
+        state.setup = cloneConfig(state.prefs);
+        state.setup.sessionFormat = chosenFormat || state.prefs.sessionFormat;
+        if (value === "overwhelmed") {
+          state.setup.sessionFormat = "quick-reset";
+          state.setup.pace = "gentle";
+          state.setup.groundingPrompts = true;
+        }
+        if (value === "numb") {
+          state.setup.sessionFormat = "quick-reset";
+          state.setup.cueShape = "pulse";
+          state.setup.sensoryPathway = "static-glow";
+          state.setup.audioEnabled = false;
+          state.setup.groundingPrompts = true;
+        }
+        renderSetupControls();
+      }
+
+      function updatePreGroundingAnchor() {
+        const anchor = ANCHORS.find(function (x) { return x.value === state.setup.anchor; });
+        els.preGroundingAnchor.textContent = state.setup.anchor === "none" ? "Keep one part of attention here." : anchor.label + ".";
+      }
+
+      function clearOrientationTimer() {
+        if (state.orientationTimer) cancelAnimationFrame(state.orientationTimer);
+        state.orientationTimer = 0;
+      }
+
+      function startOrientationCheck() {
+        setView("orientation");
+        state.orientationStartedAt = performance.now();
+        tickOrientation();
+      }
+
+      function tickOrientation() {
+        const elapsed = (performance.now() - state.orientationStartedAt) / 1000;
+        const remaining = Math.max(0, 20 - elapsed);
+        const promptIndex = Math.min(ORIENTATION_PROMPTS.length - 1, Math.floor(elapsed / 4));
+        els.orientationTimer.textContent = formatTime(remaining);
+        els.orientationPrompt.textContent = ORIENTATION_PROMPTS[promptIndex];
+        if (remaining <= 0) {
+          clearOrientationTimer();
+          return;
+        }
+        state.orientationTimer = requestAnimationFrame(tickOrientation);
+      }
+
+      function beginSetup() {
+        state.setup = cloneConfig(state.prefs);
+        renderSetupControls();
+        setView("setup");
+      }
+
+      function commitSetup() {
+        state.prefs = cloneConfig(state.setup);
+        savePrefs();
+        if (state.prefs.groundingPrompts) {
+          updatePreGroundingAnchor();
+          setView("preGrounding");
+        } else {
+          startSession();
+        }
+      }
+
+      function updateSessionChrome() {
+        const format = getFormat(state.setup.sessionFormat);
+        const pathway = SENSORY_PATHWAYS.find(function (x) { return x.value === state.setup.sensoryPathway; }) || SENSORY_PATHWAYS[0];
+        const anchor = ANCHORS.find(function (x) { return x.value === state.setup.anchor; });
+        els.sessionStatusLine.textContent = format.label + (isSetBased() ? " - Set " + (state.activeSetIndex + 1) + " of " + format.sets : " - Freeform");
+        els.anchorHint.textContent = state.setup.anchor === "none" ? "Keep one part of attention here." : anchor.label + ".";
+        els.sessionCopy.textContent = pathway.value === "audio-only" ? "Audio cue. Keep your eyes resting naturally." :
+          pathway.value === "touch-only" ? "Follow the left and right prompts." :
+          pathway.value === "eyes-soft" ? "Let the cue stay soft or unfocused." :
+          "";
+        els.audioWarning.hidden = audio.supported || !needsAudioControls(state.setup);
+        els.pauseBtn.textContent = state.isPaused ? "Resume" : "Pause";
+      }
+
+      function settleRunningElapsed() {
+        if (!state.isActive || state.isPaused || !state.runStartedAtPerfMs) return;
+        const delta = performance.now() - state.runStartedAtPerfMs;
+        state.elapsedBeforePauseMs += delta;
+        state.setElapsedBeforePauseMs += delta;
+        state.runStartedAtPerfMs = performance.now();
+      }
+
+      async function startSession() {
+        state.isActive = true;
+        state.isPaused = false;
+        state.sessionStatus = isSetBased() ? "active-set" : "freeform";
+        state.activeSetIndex = 0;
+        state.elapsedBeforePauseMs = 0;
+        state.setElapsedBeforePauseMs = 0;
+        state.startedAtPerfMs = performance.now();
+        state.lastSide = null;
+        state.softVisual = false;
+        state.isIntensityBrakeActive = false;
+        setView("session");
+        await startSet();
+      }
+
+      async function startSet() {
+        if (!state.isActive) state.isActive = true;
+        state.sessionStatus = isSetBased() ? "active-set" : "freeform";
+        state.isPaused = false;
+        state.setElapsedBeforePauseMs = 0;
+        state.runStartedAtPerfMs = performance.now();
+        state.lastSide = null;
+        updateSessionChrome();
+        updateTimer();
+        syncMediaSessionMetadata();
+        syncMediaSessionPlaybackState("playing");
+        syncMediaSessionPosition(true);
+        await acquireWakeLock();
+        await startAudioIfNeeded();
+        cancelAnimationFrame(state.raf);
+        state.raf = requestAnimationFrame(animationLoop);
+      }
+
+      async function endSet() {
+        if (!state.isActive || state.sessionStatus !== "active-set") return;
+        settleRunningElapsed();
+        state.isPaused = true;
+        cancelAnimationFrame(state.raf);
+        state.raf = 0;
+        await fadeOutAudio(0.25);
+        await suspendAudioAfterFade(300);
+        await releaseWakeLock();
+        syncMediaSessionPlaybackState("paused");
+        syncMediaSessionPosition(true);
+        if (state.activeSetIndex + 1 >= getFormat(state.setup.sessionFormat).sets) {
+          completeSession();
+          return;
+        }
+        enterSetPause();
+      }
+
+      function enterSetPause() {
+        state.sessionStatus = "set-pause";
+        state.selectedNotice = "";
+        setView("setPause");
+        renderNoticeChoices("");
+        renderChoiceGroup(els.setPauseOptions, SET_CHECK_OPTIONS, "", handleSetCheckIn, "card");
+        els.setPauseResponse.textContent = "";
+        els.setPauseActions.innerHTML = "";
+      }
+
+      function renderNoticeChoices(selected) {
+        renderChoiceGroup(els.noticeGroup, NOTICE_OPTIONS, selected, function (value) {
+          state.selectedNotice = value;
+          renderNoticeChoices(value);
+        }, "pill");
+      }
+
+      function handleSetCheckIn(response) {
+        renderChoiceGroup(els.setPauseOptions, SET_CHECK_OPTIONS, response, handleSetCheckIn, "card");
+        if (response === "skip") {
+          els.setPauseResponse.textContent = "";
+          els.setPauseActions.innerHTML = "";
+          window.setTimeout(continueToNextSet, 300);
+          return;
+        }
+        const cfg = SET_CHECK_COPY[response];
+        if (!cfg) return;
+        els.setPauseResponse.textContent = cfg.message;
+        els.setPauseActions.innerHTML = "";
+        cfg.actions.forEach(function (label) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = label === "End session" ? "danger" : "secondary";
+          if (label === "Continue") btn.className = "primary";
+          btn.textContent = label;
+          btn.addEventListener("click", function () {
+            if (label === "Continue") continueToNextSet();
+            if (label === "Switch to gentle") {
+              state.setup.pace = "gentle";
+              state.softVisual = true;
+              continueToNextSet();
+            }
+            if (label === "Ground now") openGroundOverlay(false, "nextSet");
+            if (label === "End session") endSession();
+          });
+          els.setPauseActions.appendChild(btn);
+        });
+      }
+
+      function continueToNextSet() {
+        if (!state.isActive) return;
+        const format = getFormat(state.setup.sessionFormat);
+        if (!isSetBased() || state.activeSetIndex + 1 >= format.sets) {
+          completeSession();
+          return;
+        }
+        state.activeSetIndex += 1;
+        state.setElapsedBeforePauseMs = 0;
+        setView("session");
+        startSet();
+      }
+
+      async function pauseSession() {
+        if (!state.isActive || state.isPaused) return;
+        if (state.sessionStatus !== "active-set" && state.sessionStatus !== "freeform") return;
+        settleRunningElapsed();
+        state.isPaused = true;
+        cancelAnimationFrame(state.raf);
+        state.raf = 0;
+        await fadeOutAudio(0.4);
+        await suspendAudioAfterFade(450);
+        await releaseWakeLock();
+        updateTimer();
+        updateSessionChrome();
+        syncMediaSessionPlaybackState("paused");
+        syncMediaSessionPosition(true);
+      }
+
+      async function resumeSession() {
+        if (!state.isActive || !state.isPaused) return;
+        if (state.sessionStatus !== "active-set" && state.sessionStatus !== "freeform") return;
+        if (shouldPlayAudio(state.setup)) {
+          const ok = await ensureAudioContext();
+          if (!ok) {
+            els.audioWarning.hidden = false;
+            return;
+          }
+        }
+        await acquireWakeLock();
+        state.isPaused = false;
+        state.runStartedAtPerfMs = performance.now();
+        updateSessionChrome();
+        if (shouldPlayAudio(state.setup) && audio.sessionGain) {
+          const now = audio.ctx.currentTime;
+          audio.sessionGain.gain.cancelScheduledValues(now);
+          audio.sessionGain.gain.setValueAtTime(Math.max(0.0001, audio.sessionGain.gain.value), now);
+          audio.sessionGain.gain.linearRampToValueAtTime(1, now + 0.5);
+        }
+        syncMediaSessionPlaybackState("playing");
+        syncMediaSessionPosition(true);
+        cancelAnimationFrame(state.raf);
+        state.raf = requestAnimationFrame(animationLoop);
+      }
+
+      async function endSession() {
+        if (state.isActive && !state.isPaused) settleRunningElapsed();
+        await fadeOutAudio(state.isPaused ? 0.05 : 0.35);
+        disconnectAudioNodes();
+        state.isActive = false;
+        state.isPaused = false;
+        state.sessionStatus = "complete";
+        state.elapsedBeforePauseMs = 0;
+        state.setElapsedBeforePauseMs = 0;
+        state.runStartedAtPerfMs = 0;
+        state.startedAtPerfMs = 0;
+        state.lastSide = null;
+        cancelAnimationFrame(state.raf);
+        state.raf = 0;
+        els.tapLeft.classList.remove("active");
+        els.tapRight.classList.remove("active");
+        await releaseWakeLock();
+        syncMediaSessionPlaybackState("paused");
+        syncMediaSessionPosition(true);
+        els.groundOverlay.classList.remove("visible");
+        els.completionMessage.textContent = "";
+        els.completionOptions.querySelectorAll("button").forEach(function (item) {
+          item.classList.remove("selected");
+        });
+        setView("completion");
+      }
+
+      async function completeSession() {
+        await endSession();
+      }
+
+      function setGroundOverlayCopy(isBrake) {
+        const lines = isBrake ? [
+          "Pause here. Look around the room.",
+          "Name three ordinary objects.",
+          "Feel contact with the floor or chair.",
+          "You do not need to finish the session."
+        ] : [
+          "Look around the room.",
+          "Name three ordinary objects.",
+          "Feel contact with the floor or chair."
+        ];
+        els.groundOverlayCopy.innerHTML = "";
+        lines.forEach(function (line) {
+          const p = document.createElement("p");
+          p.textContent = line;
+          els.groundOverlayCopy.appendChild(p);
+        });
+      }
+
+      async function openGroundOverlay(isBrake, returnAction) {
+        if (!state.isActive) return;
+        state.groundReturnAction = returnAction || "resume";
+        state.isIntensityBrakeActive = !!isBrake;
+        if (isBrake) state.softVisual = true;
+        if (isBrake) drawFrame(canvasState.lastDrawPosition, currentSetElapsedMs() / 1000);
+        setGroundOverlayCopy(!!isBrake);
+        els.resumeFromGroundBtn.textContent = isBrake ? "Resume gently" : "Resume session";
+        if (!state.isPaused && (state.sessionStatus === "active-set" || state.sessionStatus === "freeform")) {
+          await pauseSession();
+        }
+        els.groundOverlay.classList.add("visible");
+        els.resumeFromGroundBtn.focus();
+      }
+
+      function activateIntensityBrake() {
+        if (!state.isActive) return;
+        state.softVisual = true;
+        openGroundOverlay(true, "resume");
+      }
+
+      async function resumeGently() {
+        state.setup.pace = "gentle";
+        if (shouldPlayAudio(state.setup)) {
+          state.setup.volume = Math.max(0, Number((state.setup.volume - 0.05).toFixed(2)));
+          if (audio.master) rampAudioParam(audio.master.gain, state.setup.volume, 0.2);
+        }
+        state.softVisual = true;
+        els.groundOverlay.classList.remove("visible");
+        state.isIntensityBrakeActive = false;
+        if (state.groundReturnAction === "nextSet") {
+          continueToNextSet();
+        } else {
+          await resumeSession();
+        }
+      }
+
+      async function closeGroundAndResume() {
+        if (state.isIntensityBrakeActive) {
+          await resumeGently();
+          return;
+        }
+        els.groundOverlay.classList.remove("visible");
+        if (state.groundReturnAction === "nextSet") continueToNextSet();
+        else await resumeSession();
+      }
+
+      function runPaceCalibration() {
+        state.calibration.active = true;
+        state.calibration.index = 0;
+        state.calibration.responses = {};
+        state.calibration.chosen = "";
+        els.calibrationMessage.textContent = "";
+        els.startCalibrationBtn.hidden = true;
+        els.calibrationDoneBtn.hidden = true;
+        setView("calibration");
+        window.setTimeout(function () {
+          sizeCalibrationCanvas();
+          startCalibrationSample();
+        }, 0);
+      }
+
+      function startCalibrationSample() {
+        const sample = PACES[state.calibration.index] || PACES[1];
+        state.calibration.startedAt = performance.now();
+        els.calibrationTitle.textContent = sample.label + " sample";
+        els.calibrationQuestion.hidden = true;
+        els.calibrationResponseGroup.innerHTML = "";
+        cancelAnimationFrame(state.calibration.raf);
+        state.calibration.raf = requestAnimationFrame(tickCalibration);
+      }
+
+      function tickCalibration() {
+        const sample = PACES[state.calibration.index] || PACES[1];
+        const elapsed = (performance.now() - state.calibration.startedAt) / 1000;
+        const remaining = Math.max(0, 5 - elapsed);
+        els.calibrationTimer.textContent = formatTime(remaining);
+        drawCalibrationFrame(sessionPosition(elapsed, Object.assign({}, state.setup, { pace: sample.value, cueShape: "glide", sensoryPathway: "eyes-open" })), elapsed, sample.value);
+        if (remaining <= 0) {
+          cancelAnimationFrame(state.calibration.raf);
+          askCalibrationQuestion();
+          return;
+        }
+        state.calibration.raf = requestAnimationFrame(tickCalibration);
+      }
+
+      function askCalibrationQuestion() {
+        els.calibrationQuestion.hidden = false;
+        [
+          { value: "too-slow", label: "Too slow" },
+          { value: "comfortable", label: "Comfortable" },
+          { value: "too-fast", label: "Too fast" }
+        ].forEach(function (item) {
+          els.calibrationResponseGroup.appendChild(createChoiceButton(item, false, function () {
+            handleCalibrationResponse(item.value);
+          }, "pill"));
+        });
+      }
+
+      function handleCalibrationResponse(response) {
+        const sample = PACES[state.calibration.index] || PACES[1];
+        state.calibration.responses[sample.value] = response;
+        if (state.calibration.index < PACES.length - 1) {
+          state.calibration.index += 1;
+          startCalibrationSample();
+          return;
+        }
+        finishCalibration();
+      }
+
+      function finishCalibration() {
+        const responses = state.calibration.responses;
+        let chosen = "steady";
+        const comfortable = PACES.find(function (pace) { return responses[pace.value] === "comfortable"; });
+        if (comfortable) chosen = comfortable.value;
+        else if (responses.gentle === "too-fast" || responses.steady === "too-fast") chosen = "gentle";
+        else if (responses.brisk === "too-slow" || responses.steady === "too-slow") chosen = "brisk";
+        state.calibration.chosen = chosen;
+        state.prefs.pace = chosen;
+        state.prefs.calibratedPace = chosen;
+        state.setup.pace = chosen;
+        savePrefs();
+        renderAllControls();
+        els.calibrationTitle.textContent = "Complete";
+        els.calibrationTimer.textContent = getPaceConfig(chosen).label;
+        els.calibrationQuestion.hidden = true;
+        els.calibrationMessage.textContent = "The best pace is the one that feels easy enough to stay with.";
+        els.calibrationDoneBtn.hidden = false;
+        state.calibration.active = false;
+      }
+
+      // Event handlers
+      function bindEvents() {
+        els.beginBtn.addEventListener("click", function () { beginPreflight(); });
+        els.groundingLibraryBtn.addEventListener("click", openGroundingLibrary);
+        els.findPaceBtn.addEventListener("click", runPaceCalibration);
+        els.settingsBtn.addEventListener("click", function () { setView("settings"); });
+        els.aboutBtn.addEventListener("click", function () { setView("about"); });
+        els.aboutTopBtn.addEventListener("click", function () { setView("about"); });
+        els.backBtn.addEventListener("click", function () {
+          if (state.view === "setup") setView("preflight");
+          else if (state.view === "preGrounding") setView("setup");
+          else setView("home");
+        });
+        els.continueToSetupBtn.addEventListener("click", function () {
+          renderSetupControls();
+          setView("setup");
+        });
+        els.orientationCheckBtn.addEventListener("click", startOrientationCheck);
+        els.orientationContinueBtn.addEventListener("click", function () {
+          renderSetupControls();
+          setView("setup");
+        });
+        els.audioEnabledInput.addEventListener("change", function () {
+          state.setup.audioEnabled = els.audioEnabledInput.checked;
+          renderSetupControls();
+        });
+        els.volumeInput.addEventListener("input", function () {
+          state.setup.volume = Number(els.volumeInput.value);
+          els.volumeValue.textContent = Math.round(state.setup.volume * 100) + "%";
+          if (audio.master) rampAudioParam(audio.master.gain, state.setup.volume, 0.2);
+        });
+        els.edgeCueInput.addEventListener("change", function () {
+          state.setup.edgeCue = els.edgeCueInput.checked;
+        });
+        els.beginSessionBtn.addEventListener("click", commitSetup);
+        els.startSessionBtn.addEventListener("click", startSession);
+        els.skipGroundingBtn.addEventListener("click", startSession);
+        els.pauseBtn.addEventListener("click", function () {
+          if (state.isPaused) resumeSession();
+          else pauseSession();
+        });
+        els.tooMuchTopBtn.addEventListener("click", activateIntensityBrake);
+        els.tooMuchBtn.addEventListener("click", activateIntensityBrake);
+        els.groundNowBtn.addEventListener("click", function () { openGroundOverlay(false, "resume"); });
+        els.groundNowWideBtn.addEventListener("click", function () { openGroundOverlay(false, "resume"); });
+        els.endSessionBtn.addEventListener("click", endSession);
+        els.resumeFromGroundBtn.addEventListener("click", closeGroundAndResume);
+        els.endFromGroundBtn.addEventListener("click", endSession);
+        els.completionOptions.addEventListener("click", function (event) {
+          const btn = event.target.closest("button[data-feeling]");
+          if (!btn) return;
+          els.completionOptions.querySelectorAll("button").forEach(function (item) {
+            item.classList.toggle("selected", item === btn);
+          });
+          els.completionMessage.textContent = COMPLETION_COPY[btn.dataset.feeling] || "";
+        });
+        els.patternNoteBtn.addEventListener("click", function () {
+          renderPatternOptions();
+          setView("patternNote");
+        });
+        els.anotherSessionBtn.addEventListener("click", beginSetup);
+        els.completionHomeBtn.addEventListener("click", function () { setView("home"); });
+        els.patternDoneBtn.addEventListener("click", function () { setView("home"); });
+        els.setupFindPaceBtn.addEventListener("click", runPaceCalibration);
+        els.settingsFindPaceBtn.addEventListener("click", runPaceCalibration);
+        els.startCalibrationBtn.addEventListener("click", runPaceCalibration);
+        els.calibrationDoneBtn.addEventListener("click", function () { setView("home"); });
+        els.settingsVolumeInput.addEventListener("input", function () {
+          state.prefs.volume = Number(els.settingsVolumeInput.value);
+          state.setup = cloneConfig(state.prefs);
+          els.settingsVolumeValue.textContent = Math.round(state.prefs.volume * 100) + "%";
+          savePrefs();
+          renderSetupControls();
+        });
+        els.reduceMotionInput.addEventListener("change", function () {
+          state.prefs.reduceMotion = els.reduceMotionInput.checked;
+          state.setup = cloneConfig(state.prefs);
+          savePrefs();
+          renderAllControls();
+        });
+        els.groundingPromptsInput.addEventListener("change", function () {
+          state.prefs.groundingPrompts = els.groundingPromptsInput.checked;
+          state.setup = cloneConfig(state.prefs);
+          savePrefs();
+          renderAllControls();
+        });
+        els.resetPreferencesBtn.addEventListener("click", resetPrefs);
+        window.addEventListener("resize", function () {
+          sizeCanvas();
+          sizeCalibrationCanvas();
+        });
+        document.addEventListener("visibilitychange", function () {
+          if (document.visibilityState === "hidden" && state.isActive && !state.isPaused) {
+            state.wasPausedByVisibility = true;
+            pauseSession();
+          } else if (document.visibilityState === "visible") {
+            try {
+              if (navigator.audioSession) navigator.audioSession.type = "playback";
+            } catch (e) {}
+            syncMediaSessionPlaybackState();
+            syncMediaSessionPosition(true);
+          }
+        });
+        if (window.matchMedia) {
+          const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+          const update = function () {
+            state.reducedBySystem = motionQuery.matches;
+            drawFrame(canvasState.lastDrawPosition, currentSetElapsedMs() / 1000);
+          };
+          try { motionQuery.addEventListener("change", update); } catch (e) {
+            try { motionQuery.addListener(update); } catch (err) {}
+          }
+        }
+      }
+
+      // Initialization
+      function setupManifest() {
+        const manifest = {
+          name: "Orbit",
+          short_name: "Orbit",
+          description: "A private bilateral grounding tool.",
+          start_url: ".",
+          display: "standalone",
+          background_color: "#11100f",
+          theme_color: "#11100f",
+          icons: []
+        };
+        const data = "data:application/manifest+json," + encodeURIComponent(JSON.stringify(manifest));
+        els.manifestLink.setAttribute("href", data);
+      }
+
+      function init() {
+        loadPrefs();
+        setupManifest();
+        setupAudioSessionHint();
+        setupMediaSessionControls();
+        bindEvents();
+        renderAllControls();
+        updateLastSetup();
+        els.audioWarning.hidden = audio.supported;
+        els.completionMessage.textContent = "";
+        setView("home");
+        window.setTimeout(sizeCanvas, 0);
+        console.info("Orbit loaded. Boundary: " + BOUNDARY_COPY);
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
